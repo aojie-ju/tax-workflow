@@ -1,0 +1,103 @@
+import { loadTaxpayerData } from "../config.js";
+import { calculateFederalTax } from "../tax-calculator.js";
+
+interface Check {
+  name: string;
+  status: "pass" | "fail" | "warn";
+  message: string;
+}
+
+export function handleReviewReturn(): { checks: Check[]; summary: string; ready_to_file: boolean } {
+  const data = loadTaxpayerData();
+  const checks: Check[] = [];
+
+  // 1. Personal info completeness
+  const hasPersonalInfo = !!(
+    data.first_name &&
+    data.last_name &&
+    data.address?.street &&
+    data.address?.city &&
+    data.address?.state &&
+    data.address?.zip
+  );
+  checks.push({
+    name: "Personal info completeness",
+    status: hasPersonalInfo ? "pass" : "fail",
+    message: hasPersonalInfo
+      ? "Name and address are complete"
+      : "Missing required personal information (name or address)",
+  });
+
+  // 2. SSN present
+  const hasSsn = !!data.ssn;
+  checks.push({
+    name: "SSN present",
+    status: hasSsn ? "pass" : "fail",
+    message: hasSsn ? "SSN is on file" : "SSN is required but missing",
+  });
+
+  // 3. At least one income source
+  const inc = data.income;
+  const hasIncome =
+    inc.w2.length > 0 ||
+    inc["1099_nec"].length > 0 ||
+    inc["1099_int"].length > 0 ||
+    inc["1099_div"].length > 0 ||
+    inc["1099_b"].length > 0 ||
+    inc["1099_r"].length > 0 ||
+    inc.ssa_1099.length > 0 ||
+    inc.schedule_e_rental.length > 0;
+  checks.push({
+    name: "Income sources",
+    status: hasIncome ? "pass" : "warn",
+    message: hasIncome
+      ? "At least one income source found"
+      : "No income sources found — verify this is intentional",
+  });
+
+  // 4. Withholding balance — warn if owed > $1000
+  const taxResult = calculateFederalTax(data);
+  const owedAmount = taxResult.refund_or_owed;
+  const withholdingStatus = owedAmount < -1000 ? "warn" : "pass";
+  checks.push({
+    name: "Withholding balance",
+    status: withholdingStatus,
+    message:
+      withholdingStatus === "warn"
+        ? `You owe $${Math.abs(owedAmount).toFixed(2)} — consider adjusting withholding to avoid underpayment penalties`
+        : owedAmount >= 0
+        ? `Refund of $${owedAmount.toFixed(2)} expected`
+        : `Amount owed: $${Math.abs(owedAmount).toFixed(2)} (within acceptable range)`,
+  });
+
+  // 5. Prior year AGI present
+  const hasPriorAgi = data.prior_year_agi !== undefined && data.prior_year_agi !== null;
+  checks.push({
+    name: "Prior year AGI",
+    status: hasPriorAgi ? "pass" : "warn",
+    message: hasPriorAgi
+      ? "Prior year AGI on file for identity verification"
+      : "Prior year AGI missing — required for e-file identity verification",
+  });
+
+  // 6. Bank account for direct deposit
+  const hasBankAccount = !!(data.bank_account?.routing_number && data.bank_account?.account_number);
+  checks.push({
+    name: "Bank account for direct deposit",
+    status: hasBankAccount ? "pass" : "warn",
+    message: hasBankAccount
+      ? "Bank account on file for direct deposit"
+      : "No bank account provided — refund will be issued by check",
+  });
+
+  const failCount = checks.filter((c) => c.status === "fail").length;
+  const warnCount = checks.filter((c) => c.status === "warn").length;
+  const passCount = checks.filter((c) => c.status === "pass").length;
+  const ready_to_file = failCount === 0;
+
+  const summary = `${passCount} passed, ${warnCount} warnings, ${failCount} failures. ${
+    ready_to_file ? "Return is ready to file." : "Fix failures before filing."
+  }`;
+
+  return { checks, summary, ready_to_file };
+}
