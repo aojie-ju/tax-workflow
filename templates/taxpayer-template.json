@@ -61,6 +61,15 @@
 
   "states_filed": [],
 
+  "state_residency": [
+    {
+      "state": "XX",
+      "status": "full_year | part_year | non_resident",
+      "months_resided": 12,
+      "state_wages": 0
+    }
+  ],
+
   "occupation": "Your occupation",
   "phone": "XXX-XXX-XXXX",
   "email": "you@example.com"

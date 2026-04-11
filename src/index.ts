@@ -10,6 +10,7 @@ import { handleGenerateForms } from "./tools/generate-forms.js";
 import { handleReviewReturn } from "./tools/review-return.js";
 import { handleSubmitEfile } from "./tools/submit-efile.js";
 import { handleCheckEfileStatus } from "./tools/check-efile-status.js";
+import { handleGetStateSummary } from "./tools/get-state-summary.js";
 
 const server = new McpServer({
   name: "tax-workflow-mcp",
@@ -120,6 +121,22 @@ server.tool(
   async () => {
     try {
       const result = await handleSubmitEfile();
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { content: [{ type: "text", text: `Error: ${message}` }], isError: true };
+    }
+  }
+);
+
+// get_state_summary — sync
+server.tool(
+  "get_state_summary",
+  "Get overview of state filing requirements: which states need returns, residency status, calculator availability.",
+  {},
+  async () => {
+    try {
+      const result = handleGetStateSummary();
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
