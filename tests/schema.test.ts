@@ -67,4 +67,49 @@ describe("taxpayerSchema", () => {
     const result = taxpayerSchema.safeParse(bad);
     expect(result.success).toBe(false);
   });
+
+  it("accepts NRA taxpayer with all NRA fields", () => {
+    const nraTaxpayer = {
+      ...validTaxpayer,
+      residency_type: "non_resident_alien",
+      visa_type: "F-1",
+      us_presence_days: {
+        current_year: 180,
+        prior_year_1: 120,
+        prior_year_2: 60,
+      },
+      exempt_individual: {
+        type: "student",
+        institution: "MIT",
+        visa_type: "F-1",
+        years_in_us: 3,
+      },
+      treaty: {
+        country: "China",
+        article: "20",
+        benefit_type: "student_exemption",
+        exempt_amount: 5000,
+      },
+    };
+    const result = taxpayerSchema.safeParse(nraTaxpayer);
+    expect(result.success).toBe(true);
+  });
+
+  it("defaults residency_type to citizen", () => {
+    const result = taxpayerSchema.safeParse(validTaxpayer);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.residency_type).toBe("citizen");
+    }
+  });
+
+  it("accepts dual_status with residency_change_date", () => {
+    const dualStatus = {
+      ...validTaxpayer,
+      residency_type: "dual_status",
+      residency_change_date: "2025-06-15",
+    };
+    const result = taxpayerSchema.safeParse(dualStatus);
+    expect(result.success).toBe(true);
+  });
 });
