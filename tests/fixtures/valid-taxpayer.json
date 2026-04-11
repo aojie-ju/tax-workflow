@@ -1,0 +1,60 @@
+{
+  "tax_year": 2025,
+  "ssn": "123-45-6789",
+  "first_name": "Jane",
+  "last_name": "Doe",
+  "date_of_birth": "1990-01-15",
+  "filing_status": "single",
+  "address": {
+    "street": "123 Main St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": "94105"
+  },
+  "dependents": [],
+  "income": {
+    "w2": [
+      {
+        "employer": "Acme Corp",
+        "employer_ein": "12-3456789",
+        "wages": 85000,
+        "federal_withheld": 12000,
+        "state_withheld": 4500,
+        "social_security_wages": 85000,
+        "social_security_withheld": 5270,
+        "medicare_wages": 85000,
+        "medicare_withheld": 1232.50
+      }
+    ],
+    "1099_nec": [],
+    "1099_int": [{ "payer": "Chase Bank", "amount": 250 }],
+    "1099_div": [{ "payer": "Vanguard", "ordinary": 500, "qualified": 400 }],
+    "1099_b": [],
+    "1099_r": [],
+    "ssa_1099": [],
+    "schedule_e_rental": []
+  },
+  "deductions": {
+    "mortgage_interest": 0,
+    "state_local_taxes": 4500,
+    "charitable_cash": 1000,
+    "charitable_noncash": 0,
+    "medical_expenses": 0,
+    "student_loan_interest": 2500,
+    "hsa_contributions": 3600,
+    "educator_expenses": 0
+  },
+  "credits": {
+    "children": [],
+    "education": [],
+    "retirement_savers": false,
+    "energy_credits": []
+  },
+  "prior_year_agi": 78000,
+  "bank_account": {
+    "routing_number": "121000248",
+    "account_number": "123456789",
+    "account_type": "checking"
+  },
+  "states_filed": ["CA"]
+}

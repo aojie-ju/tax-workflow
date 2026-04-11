@@ -1,0 +1,55 @@
+{
+  "tax_year": 2025,
+  "ssn": "987-65-4321",
+  "first_name": "John",
+  "last_name": "Smith",
+  "date_of_birth": "1985-06-20",
+  "filing_status": "single",
+  "address": {
+    "street": "456 Oak Ave",
+    "city": "Austin",
+    "state": "TX",
+    "zip": "73301"
+  },
+  "dependents": [],
+  "income": {
+    "w2": [
+      {
+        "employer": "TechCo",
+        "employer_ein": "98-7654321",
+        "wages": 65000,
+        "federal_withheld": 9000,
+        "state_withheld": 0,
+        "social_security_wages": 65000,
+        "social_security_withheld": 4030,
+        "medicare_wages": 65000,
+        "medicare_withheld": 942.50
+      }
+    ],
+    "1099_nec": [],
+    "1099_int": [],
+    "1099_div": [],
+    "1099_b": [],
+    "1099_r": [],
+    "ssa_1099": [],
+    "schedule_e_rental": []
+  },
+  "deductions": {
+    "mortgage_interest": 0,
+    "state_local_taxes": 0,
+    "charitable_cash": 0,
+    "charitable_noncash": 0,
+    "medical_expenses": 0,
+    "student_loan_interest": 0,
+    "hsa_contributions": 0,
+    "educator_expenses": 0
+  },
+  "credits": {
+    "children": [],
+    "education": [],
+    "retirement_savers": false,
+    "energy_credits": []
+  },
+  "prior_year_agi": 60000,
+  "states_filed": ["TX"]
+}
