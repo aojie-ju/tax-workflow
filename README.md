@@ -24,6 +24,7 @@ You <-> Claude Code <-> MCP Server <-> Local Files (~/.tax-workflow/)
 | `submit_efile` | Submit to IRS via e-file API (requires explicit confirmation) |
 | `check_efile_status` | Poll e-file acceptance status |
 | `get_state_summary` | State filing requirements, residency status, calculator availability |
+| `calculate_spt` | Run Substantial Presence Test for residency determination |
 
 ## Setup
 
@@ -124,6 +125,26 @@ Configure your state residency in `taxpayer.json`:
 
 Supports `full_year`, `part_year` (with `months_resided` and `state_wages`), and `non_resident` statuses.
 
+## Non-Resident Alien (NRA) Support
+
+Full support for non-resident alien tax filing:
+
+- **Residency determination** — built-in Substantial Presence Test calculator with F/J/M/Q visa exemptions
+- **Form 1040-NR** — NRA-specific tax calculation (US-sourced income only, no standard deduction)
+- **Dual-status returns** — 1040 + 1040-NR with proportional income allocation
+- **Form 8843** — auto-generated for F/J/M/Q visa holders (must be mailed — triggers mailing packet)
+- **Tax treaty benefits** — 10 pre-populated treaties (China, India, South Korea, Japan, Canada, UK, Germany, France, Mexico, Brazil)
+- **Form 8833** — auto-generated when treaty benefits are claimed
+
+Configure NRA details in `taxpayer.json`:
+
+```json
+"residency_type": "non_resident_alien",
+"visa_type": "F-1",
+"country_of_tax_residence": "China",
+"treaty": { "country": "China", "article": "Article 20", "benefit_type": "student_scholarship", "exempt_amount": 5000 }
+```
+
 ## Security
 
 - Sensitive data (SSN, bank info, EINs) **never enters Claude's context**
@@ -160,7 +181,7 @@ npm run build
 
 ```
 src/
-  index.ts              # MCP server entry point (9 tools registered)
+  index.ts              # MCP server entry point (10 tools registered)
   schema.ts             # Zod schema for taxpayer.json validation
   config.ts             # Loads credentials + taxpayer data, checks permissions
   sanitize.ts           # Strips sensitive fields from responses

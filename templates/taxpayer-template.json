@@ -70,6 +70,31 @@
     }
   ],
 
+  "residency_type": "citizen | resident_alien | non_resident_alien | dual_status",
+  "visa_type": "",
+  "visa_start_date": "YYYY-MM-DD",
+  "residency_change_date": "YYYY-MM-DD (for dual-status only)",
+  "country_of_tax_residence": "",
+  "us_presence_days": {
+    "current_year": 0,
+    "prior_year_1": 0,
+    "prior_year_2": 0
+  },
+  "exempt_individual": {
+    "type": "student | scholar | trainee",
+    "institution": "",
+    "program_director": "",
+    "visa_type": "",
+    "years_in_us": 0
+  },
+  "treaty": {
+    "country": "",
+    "article": "",
+    "benefit_type": "",
+    "exempt_amount": 0,
+    "exempt_years": 0
+  },
+
   "occupation": "Your occupation",
   "phone": "XXX-XXX-XXXX",
   "email": "you@example.com"
