@@ -23,6 +23,7 @@ You <-> Claude Code <-> MCP Server <-> Local Files (~/.tax-workflow/)
 | `review_return` | Validate return completeness (pass/warn/fail checklist) |
 | `submit_efile` | Submit to IRS via e-file API (requires explicit confirmation) |
 | `check_efile_status` | Poll e-file acceptance status |
+| `get_state_summary` | State filing requirements, residency status, calculator availability |
 
 ## Setup
 
@@ -99,6 +100,30 @@ Restart Claude Code and ask: *"Check my tax filing status"*
 - SSA-1099 (Social Security)
 - Schedule E (rental income)
 
+## State Tax Support
+
+Built-in state tax calculators for the three most common income tax states:
+
+| State | Form | Calculator | Notes |
+|-------|------|-----------|-------|
+| California | CA 540 | 9 brackets (1%–12.3%) | Mental health surcharge 1% over $1M |
+| New York | NY IT-201 | 8 brackets (4%–10.9%) | NYC resident tax additional 3.078%–3.876% |
+| Illinois | IL-1040 | Flat 4.95% | $2,625 personal exemption per person |
+
+**No-income-tax states** (TX, FL, AK, NV, SD, WA, WY) are auto-detected — no return needed.
+
+**Other states** are flagged as requiring a return but calculation is deferred to the tax API during form generation.
+
+Configure your state residency in `taxpayer.json`:
+
+```json
+"state_residency": [
+  { "state": "CA", "status": "full_year" }
+]
+```
+
+Supports `full_year`, `part_year` (with `months_resided` and `state_wages`), and `non_resident` statuses.
+
 ## Security
 
 - Sensitive data (SSN, bank info, EINs) **never enters Claude's context**
@@ -135,16 +160,17 @@ npm run build
 
 ```
 src/
-  index.ts              # MCP server entry point (8 tools registered)
+  index.ts              # MCP server entry point (9 tools registered)
   schema.ts             # Zod schema for taxpayer.json validation
   config.ts             # Loads credentials + taxpayer data, checks permissions
   sanitize.ts           # Strips sensitive fields from responses
   tax-calculator.ts     # Federal tax brackets, AGI, deductions, credits
   api-client.ts         # HTTP client for tax SaaS API with retry
-  tools/                # 8 MCP tool handlers
+  tools/                # 9 MCP tool handlers
+  state-tax/            # State tax calculators (CA, NY, IL) + registry
   utils/                # Retry wrapper, workflow status tracker
 templates/              # Blank templates for user data
-tests/                  # 26 tests across 11 test files
+tests/                  # 82 tests across 16 test files
 ```
 
 ## License
