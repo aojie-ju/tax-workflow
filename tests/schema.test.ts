@@ -38,4 +38,33 @@ describe("taxpayerSchema", () => {
     const result = taxpayerSchema.safeParse(bad);
     expect(result.success).toBe(false);
   });
+
+  it("accepts taxpayer with state_residency", () => {
+    const withResidency = {
+      ...validTaxpayer,
+      state_residency: [
+        { state: "CA", status: "full_year" },
+      ],
+    };
+    const result = taxpayerSchema.safeParse(withResidency);
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts taxpayer without state_residency (backward compat)", () => {
+    const { state_residency: _omitted, ...withoutResidency } = validTaxpayer as Record<string, unknown>;
+    const result = taxpayerSchema.safeParse(withoutResidency);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.state_residency).toEqual([]);
+    }
+  });
+
+  it("rejects invalid state_residency status", () => {
+    const bad = {
+      ...validTaxpayer,
+      state_residency: [{ state: "CA", status: "invalid_status" }],
+    };
+    const result = taxpayerSchema.safeParse(bad);
+    expect(result.success).toBe(false);
+  });
 });

@@ -231,6 +231,12 @@ export const taxpayerSchema = z.object({
   prior_year_agi: z.number().optional(),
   bank_account: bankAccountSchema.optional(),
   states_filed: z.array(z.string().length(2)).default([]),
+  state_residency: z.array(z.object({
+    state: z.string().length(2),
+    status: z.enum(["full_year", "part_year", "non_resident"]),
+    months_resided: z.number().int().min(0).max(12).optional(),
+    state_wages: z.number().nonnegative().optional(),
+  })).default([]),
   occupation: z.string().optional(),
   phone: z.string().optional(),
   email: z.string().email().optional(),

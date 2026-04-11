@@ -56,5 +56,6 @@
     "account_number": "123456789",
     "account_type": "checking"
   },
-  "states_filed": ["CA"]
+  "states_filed": ["CA"],
+  "state_residency": [{ "state": "CA", "status": "full_year" }]
 }
