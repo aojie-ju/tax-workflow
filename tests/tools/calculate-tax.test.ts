@@ -16,6 +16,7 @@ vi.mock("../../src/config.js", () => ({
     deductions: { mortgage_interest: 0, state_local_taxes: 4500, charitable_cash: 1000, charitable_noncash: 0, medical_expenses: 0, student_loan_interest: 2500, hsa_contributions: 3600, educator_expenses: 0 },
     credits: { children: [], education: [], retirement_savers: false, energy_credits: [] },
     prior_year_agi: 78000,
+    state_residency: [{ state: "CA", status: "full_year" }],
     states_filed: ["CA"],
   })),
 }));
@@ -23,10 +24,25 @@ vi.mock("../../src/config.js", () => ({
 describe("handleCalculateTax", () => {
   it("returns tax summary without sensitive data", () => {
     const result = handleCalculateTax();
-    expect(result.agi).toBeGreaterThan(0);
-    expect(result.total_tax).toBeGreaterThan(0);
-    expect(result.effective_rate).toBeGreaterThan(0);
-    expect(typeof result.refund_or_owed).toBe("number");
+    expect(result.federal.agi).toBeGreaterThan(0);
+    expect(result.federal.total_tax).toBeGreaterThan(0);
+    expect(result.federal.effective_rate).toBeGreaterThan(0);
+    expect(typeof result.federal.refund_or_owed).toBe("number");
     expect(JSON.stringify(result)).not.toContain("123-45-6789");
+  });
+
+  it("returns state results for CA", () => {
+    const result = handleCalculateTax();
+    expect(result.states).toHaveLength(1);
+    expect(result.states[0].state).toBe("CA");
+    expect(result.states[0].state_tax).toBeGreaterThan(0);
+  });
+
+  it("combined_refund_or_owed equals federal plus state refunds", () => {
+    const result = handleCalculateTax();
+    const expected = Math.round(
+      (result.federal.refund_or_owed + result.states.reduce((s, st) => s + st.state_refund_or_owed, 0)) * 100,
+    ) / 100;
+    expect(result.combined_refund_or_owed).toBe(expected);
   });
 });

@@ -1,5 +1,7 @@
 import { loadTaxpayerData } from "../config.js";
 import { calculateFederalTax } from "../tax-calculator.js";
+import { calculateStateTax } from "../state-tax/index.js";
+import type { StateTaxResult } from "../state-tax/types.js";
 
 export interface CalculateTaxResult {
   tax_year: number;
@@ -17,7 +19,11 @@ export interface CalculateTaxResult {
   summary: string;
 }
 
-export function handleCalculateTax(): CalculateTaxResult {
+export function handleCalculateTax(): {
+  federal: CalculateTaxResult;
+  states: StateTaxResult[];
+  combined_refund_or_owed: number;
+} {
   const data = loadTaxpayerData();
   const result = calculateFederalTax(data);
 
@@ -36,7 +42,7 @@ export function handleCalculateTax(): CalculateTaxResult {
     `Effective rate: ${(result.effective_rate * 100).toFixed(2)}% | ` +
     `Expected ${refundOrOwedLabel}`;
 
-  return {
+  const federal: CalculateTaxResult = {
     tax_year: data.tax_year,
     filing_status: data.filing_status,
     agi: result.agi,
@@ -51,4 +57,18 @@ export function handleCalculateTax(): CalculateTaxResult {
     effective_rate: result.effective_rate,
     summary,
   };
+
+  const stateEntries = data.state_residency.length > 0
+    ? data.state_residency.map((r) => r.state)
+    : (data.states_filed ?? []);
+
+  const states: StateTaxResult[] = stateEntries.map((stateCode) =>
+    calculateStateTax(stateCode, data, result),
+  );
+
+  const combinedRefundOrOwed = Math.round(
+    (result.refund_or_owed + states.reduce((s, st) => s + st.state_refund_or_owed, 0)) * 100,
+  ) / 100;
+
+  return { federal, states, combined_refund_or_owed: combinedRefundOrOwed };
 }
