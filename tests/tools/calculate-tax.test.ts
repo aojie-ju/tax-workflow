@@ -18,6 +18,7 @@ vi.mock("../../src/config.js", () => ({
     prior_year_agi: 78000,
     state_residency: [{ state: "CA", status: "full_year" }],
     states_filed: ["CA"],
+    residency_type: "citizen",
   })),
 }));
 
@@ -44,5 +45,10 @@ describe("handleCalculateTax", () => {
       (result.federal.refund_or_owed + result.states.reduce((s, st) => s + st.state_refund_or_owed, 0)) * 100,
     ) / 100;
     expect(result.combined_refund_or_owed).toBe(expected);
+  });
+
+  it("nra is null for citizens", () => {
+    const result = handleCalculateTax();
+    expect(result.nra).toBeNull();
   });
 });

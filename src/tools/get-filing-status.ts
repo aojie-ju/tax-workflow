@@ -10,5 +10,8 @@ export function handleGetFilingStatus() {
     state: data.address.state,
     city: data.address.city,
     states_filed: data.states_filed,
+    residency_type: data.residency_type ?? "citizen",
+    visa_type: data.visa_type ?? null,
+    treaty_country: data.treaty?.country ?? null,
   };
 }

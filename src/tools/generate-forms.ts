@@ -5,6 +5,7 @@ import { resolve } from "path";
 import { generateFilingSummary, generateMailingPacket } from "../filing-summary.js";
 import { calculateFederalTax } from "../tax-calculator.js";
 import { calculateStateTax } from "../state-tax/index.js";
+import { requiresForm8843 } from "../nra/form-8843.js";
 
 export async function handleGenerateForms() {
   const data = loadTaxpayerData();
@@ -27,7 +28,10 @@ export async function handleGenerateForms() {
   const summaryMd = generateFilingSummary(data, federalResult, stateResults, response.data.forms);
   writeFileSync(resolve(returnsDir, "FILING-SUMMARY.md"), summaryMd);
 
-  const mailRequiredForms: string[] = []; // Will be populated by NRA enhancement
+  const mailRequiredForms: string[] = [];
+  if (requiresForm8843(data.visa_type)) {
+    mailRequiredForms.push("Form 8843");
+  }
   const mailingPacketMd = generateMailingPacket(data, response.data.forms, mailRequiredForms);
   if (mailingPacketMd) {
     writeFileSync(resolve(returnsDir, "MAILING-PACKET.md"), mailingPacketMd);

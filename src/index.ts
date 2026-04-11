@@ -11,6 +11,7 @@ import { handleReviewReturn } from "./tools/review-return.js";
 import { handleSubmitEfile } from "./tools/submit-efile.js";
 import { handleCheckEfileStatus } from "./tools/check-efile-status.js";
 import { handleGetStateSummary } from "./tools/get-state-summary.js";
+import { handleCalculateSPT } from "./tools/calculate-spt.js";
 
 const server = new McpServer({
   name: "tax-workflow-mcp",
@@ -137,6 +138,22 @@ server.tool(
   async () => {
     try {
       const result = handleGetStateSummary();
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { content: [{ type: "text", text: `Error: ${message}` }], isError: true };
+    }
+  }
+);
+
+// calculate_spt — sync
+server.tool(
+  "calculate_spt",
+  "Run Substantial Presence Test to determine resident vs non-resident alien status for tax purposes.",
+  {},
+  async () => {
+    try {
+      const result = handleCalculateSPT();
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

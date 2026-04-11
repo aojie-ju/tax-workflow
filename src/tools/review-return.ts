@@ -109,6 +109,41 @@ export function handleReviewReturn(): { checks: Check[]; summary: string; ready_
     });
   }
 
+  // NRA checks
+  if (data.residency_type === "non_resident_alien" || data.residency_type === "dual_status") {
+    checks.push({
+      name: "Visa type",
+      status: data.visa_type ? "pass" : "warn",
+      message: data.visa_type ? `Visa type: ${data.visa_type}` : "Visa type not specified — needed for NRA filing",
+    });
+
+    if (data.residency_type === "dual_status") {
+      checks.push({
+        name: "Residency change date",
+        status: data.residency_change_date ? "pass" : "fail",
+        message: data.residency_change_date ? `Residency change date: ${data.residency_change_date}` : "Dual-status requires residency_change_date",
+      });
+    }
+
+    const visaType = data.visa_type?.toUpperCase();
+    const needsForm8843 = ["F-1","F-2","J-1","J-2","M-1","M-2","Q-1","Q-2"].includes(visaType ?? "");
+    if (needsForm8843) {
+      checks.push({
+        name: "Form 8843 data",
+        status: data.exempt_individual ? "pass" : "warn",
+        message: data.exempt_individual ? "Exempt individual info provided for Form 8843" : "exempt_individual info needed for Form 8843 — update taxpayer.json",
+      });
+    }
+
+    if (data.treaty) {
+      checks.push({
+        name: "Treaty disclosure",
+        status: "pass",
+        message: `Treaty with ${data.treaty.country} (${data.treaty.article}) — Form 8833 will be generated`,
+      });
+    }
+  }
+
   const failCount = checks.filter((c) => c.status === "fail").length;
   const warnCount = checks.filter((c) => c.status === "warn").length;
   const passCount = checks.filter((c) => c.status === "pass").length;

@@ -11,6 +11,7 @@ vi.mock("../../src/config.js", () => ({
     dependents: [],
     address: { street: "123 Main St", city: "San Francisco", state: "CA", zip: "94105" },
     states_filed: ["CA"],
+    residency_type: "non_resident_alien",
   }),
 }));
 
@@ -22,5 +23,12 @@ describe("handleGetFilingStatus", () => {
     expect(result.state).toBe("CA");
     expect(result).not.toHaveProperty("ssn");
     expect(JSON.stringify(result)).not.toContain("123-45-6789");
+  });
+
+  it("includes NRA residency fields", () => {
+    const result = handleGetFilingStatus();
+    expect(result.residency_type).toBe("non_resident_alien");
+    expect(result.visa_type).toBeNull();
+    expect(result.treaty_country).toBeNull();
   });
 });

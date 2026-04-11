@@ -2,6 +2,8 @@ import { loadTaxpayerData } from "../config.js";
 import { calculateFederalTax } from "../tax-calculator.js";
 import { calculateStateTax } from "../state-tax/index.js";
 import type { StateTaxResult } from "../state-tax/types.js";
+import { calculateNRATax } from "../nra/index.js";
+import type { NRATaxResult } from "../nra/types.js";
 
 export interface CalculateTaxResult {
   tax_year: number;
@@ -23,6 +25,7 @@ export function handleCalculateTax(): {
   federal: CalculateTaxResult;
   states: StateTaxResult[];
   combined_refund_or_owed: number;
+  nra: NRATaxResult | null;
 } {
   const data = loadTaxpayerData();
   const result = calculateFederalTax(data);
@@ -66,9 +69,12 @@ export function handleCalculateTax(): {
     calculateStateTax(stateCode, data, result),
   );
 
+  const nraResult = calculateNRATax(data, result);
+
+  const federalRefundOrOwed = nraResult !== null ? nraResult.refund_or_owed : result.refund_or_owed;
   const combinedRefundOrOwed = Math.round(
-    (result.refund_or_owed + states.reduce((s, st) => s + st.state_refund_or_owed, 0)) * 100,
+    (federalRefundOrOwed + states.reduce((s, st) => s + st.state_refund_or_owed, 0)) * 100,
   ) / 100;
 
-  return { federal, states, combined_refund_or_owed: combinedRefundOrOwed };
+  return { federal, states, combined_refund_or_owed: combinedRefundOrOwed, nra: nraResult };
 }
