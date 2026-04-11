@@ -90,6 +90,25 @@ export function handleReviewReturn(): { checks: Check[]; summary: string; ready_
       : "No bank account provided — refund will be issued by check",
   });
 
+  // 7. State filing requirements
+  const stateEntries = data.state_residency?.length > 0
+    ? data.state_residency
+    : (data.states_filed ?? []).map((s: string) => ({ state: s, status: "full_year" as const }));
+
+  if (stateEntries.length > 0) {
+    checks.push({
+      name: "State filing requirements",
+      status: "pass",
+      message: `${stateEntries.length} state return(s) identified: ${stateEntries.map((s: any) => s.state).join(", ")}`,
+    });
+  } else {
+    checks.push({
+      name: "State filing requirements",
+      status: "warn",
+      message: "No states specified — verify if you need to file state returns",
+    });
+  }
+
   const failCount = checks.filter((c) => c.status === "fail").length;
   const warnCount = checks.filter((c) => c.status === "warn").length;
   const passCount = checks.filter((c) => c.status === "pass").length;

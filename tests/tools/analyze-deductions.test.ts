@@ -17,6 +17,8 @@ vi.mock("../../src/config.js", () => ({
       hsa_contributions: 3600, educator_expenses: 0,
     },
     credits: { children: [], education: [], retirement_savers: false, energy_credits: [] },
+    state_residency: [{ state: "CA", status: "full_year" }],
+    states_filed: ["CA"],
   }),
 }));
 
@@ -33,5 +35,13 @@ describe("handleAnalyzeDeductions", () => {
     expect(result.itemized_breakdown).toBeDefined();
     expect(result.itemized_breakdown.state_local_taxes).toBe(4500);
     expect(result.itemized_breakdown.charitable).toBe(1000);
+  });
+
+  it("includes state deduction guidance", () => {
+    const result = handleAnalyzeDeductions();
+    expect(result.state_deductions).toBeDefined();
+    expect(result.state_deductions.length).toBe(1);
+    expect(result.state_deductions[0].state).toBe("CA");
+    expect(result.state_deductions[0].notes.length).toBeGreaterThan(0);
   });
 });

@@ -24,6 +24,7 @@ export interface AnalyzeDeductionsResult {
     retirement_savers_credit: boolean;
     energy_credits: boolean;
   };
+  state_deductions: Array<{ state: string; notes: string[] }>;
 }
 
 export function handleAnalyzeDeductions(): AnalyzeDeductionsResult {
@@ -78,6 +79,27 @@ export function handleAnalyzeDeductions(): AnalyzeDeductionsResult {
   const worseAmount = Math.min(standardDeduction, itemizedTotal);
   const savingsFromRecommendation = Math.round((betterAmount - worseAmount) * 100) / 100;
 
+  const stateEntries = data.state_residency?.length > 0
+    ? data.state_residency.map((r) => r.state)
+    : (data.states_filed ?? []);
+
+  const stateDeductions: Array<{ state: string; notes: string[] }> = stateEntries.map((stateCode) => {
+    const code = stateCode.toUpperCase();
+    const notes: string[] = [];
+    if (code === "CA") {
+      notes.push("CA does not cap SALT deductions — full state/local taxes are deductible on CA return");
+      notes.push(`CA standard deduction is $5,540 (single) — much lower than federal $${standardDeduction.toLocaleString()}`);
+      notes.push("CA does not allow HSA deduction — HSA contributions are taxable for CA");
+    } else if (code === "NY") {
+      notes.push("NY standard deduction is $8,000 (single) — lower than federal");
+      notes.push("NY allows most federal itemized deductions with some adjustments");
+    } else if (code === "IL") {
+      notes.push("IL uses a flat 4.95% rate on federal AGI — no itemized deductions apply");
+      notes.push("IL allows $2,625 personal exemption per filer and dependent");
+    }
+    return { state: code, notes };
+  });
+
   return {
     recommendation,
     standard_deduction: Math.round(standardDeduction * 100) / 100,
@@ -101,5 +123,6 @@ export function handleAnalyzeDeductions(): AnalyzeDeductionsResult {
       retirement_savers_credit: retirementSaversCredit,
       energy_credits: energyCreditsApplicable,
     },
+    state_deductions: stateDeductions,
   };
 }

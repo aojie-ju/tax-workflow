@@ -16,6 +16,7 @@ vi.mock("../../src/config.js", () => ({
     prior_year_agi: 78000,
     bank_account: { routing_number: "121000248", account_number: "123456789", account_type: "checking" },
     states_filed: ["CA"],
+    state_residency: [{ state: "CA", status: "full_year" }],
   }),
 }));
 
@@ -26,5 +27,12 @@ describe("handleReviewReturn", () => {
     expect(Array.isArray(result.checks)).toBe(true);
     expect(result.checks.length).toBeGreaterThan(0);
     expect(JSON.stringify(result)).not.toContain("123-45-6789");
+  });
+
+  it("includes state residency check", () => {
+    const result = handleReviewReturn();
+    const stateCheck = result.checks.find((c: any) => c.name.includes("State"));
+    expect(stateCheck).toBeDefined();
+    expect(stateCheck!.status).toBe("pass");
   });
 });
