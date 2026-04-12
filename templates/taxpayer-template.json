@@ -1,24 +1,13 @@
 {
-  "_instructions": "Fill in all fields below with your tax information for 2025. Remove this _instructions field before using. Required fields: tax_year, ssn, first_name, last_name, filing_status, address, income, deductions, credits. Replace all placeholder values with your actual data. Leave income arrays empty ([]) for income types you did not receive. Set deduction amounts to 0 if not applicable. For filing_status, choose exactly one of: single | married_filing_jointly | married_filing_separately | head_of_household | qualifying_surviving_spouse. Save this file to ~/.tax-workflow/taxpayer.json and run chmod 600 on it.",
+  "_instructions": "PUBLIC tax data — Claude can see this through MCP tools. Put sensitive data (SSN, DOB, address, bank account) in taxpayer-private-template.json instead. Copy to ~/.tax-workflow/taxpayer.json and run: chmod 600 ~/.tax-workflow/taxpayer.json",
 
   "tax_year": 2025,
-  "ssn": "XXX-XX-XXXX",
   "first_name": "First",
   "last_name": "Last",
-  "date_of_birth": "YYYY-MM-DD",
   "filing_status": "single | married_filing_jointly | married_filing_separately | head_of_household | qualifying_surviving_spouse",
 
-  "spouse_ssn": "XXX-XX-XXXX",
-  "spouse_first_name": "SpouseFirst",
-  "spouse_last_name": "SpouseLast",
-  "spouse_date_of_birth": "YYYY-MM-DD",
-
-  "address": {
-    "street": "123 Main St",
-    "city": "Anytown",
-    "state": "CA",
-    "zip": "XXXXX"
-  },
+  "spouse_first_name": "",
+  "spouse_last_name": "",
 
   "dependents": [],
 
@@ -51,14 +40,6 @@
     "energy_credits": []
   },
 
-  "prior_year_agi": 0,
-
-  "bank_account": {
-    "routing_number": "XXXXXXXXX",
-    "account_number": "XXXXXXXXXXXXXXXXXX",
-    "account_type": "checking | savings"
-  },
-
   "states_filed": [],
 
   "state_residency": [
@@ -72,8 +53,6 @@
 
   "residency_type": "citizen | resident_alien | non_resident_alien | dual_status",
   "visa_type": "",
-  "visa_start_date": "YYYY-MM-DD",
-  "residency_change_date": "YYYY-MM-DD (for dual-status only)",
   "country_of_tax_residence": "",
   "us_presence_days": {
     "current_year": 0,
@@ -93,9 +72,5 @@
     "benefit_type": "",
     "exempt_amount": 0,
     "exempt_years": 0
-  },
-
-  "occupation": "Your occupation",
-  "phone": "XXX-XXX-XXXX",
-  "email": "you@example.com"
+  }
 }

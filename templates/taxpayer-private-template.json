@@ -1,0 +1,17 @@
+{
+  "_instructions": "SENSITIVE DATA — this file is never exposed to Claude. Only the MCP server reads it at runtime. Copy to ~/.tax-workflow/taxpayer-private.json and run: chmod 600 ~/.tax-workflow/taxpayer-private.json",
+  "ssn": "XXX-XX-XXXX",
+  "date_of_birth": "YYYY-MM-DD",
+  "address": {
+    "street": "",
+    "city": "",
+    "state": "XX",
+    "zip": "XXXXX"
+  },
+  "prior_year_agi": 0,
+  "bank_account": {
+    "routing_number": "XXXXXXXXX",
+    "account_number": "",
+    "account_type": "checking | savings"
+  }
+}

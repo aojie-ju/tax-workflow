@@ -1,5 +1,5 @@
 // src/config.ts
-import { readFileSync, statSync } from "fs";
+import { readFileSync, statSync, existsSync } from "fs";
 import { resolve } from "path";
 import { homedir } from "os";
 import { config as loadEnv } from "dotenv";
@@ -7,6 +7,7 @@ import { taxpayerSchema, type TaxpayerData } from "./schema.js";
 
 const TAX_DIR = resolve(homedir(), ".tax-workflow");
 const TAXPAYER_PATH = resolve(TAX_DIR, "taxpayer.json");
+const TAXPAYER_PRIVATE_PATH = resolve(TAX_DIR, "taxpayer-private.json");
 const CREDENTIALS_PATH = resolve(TAX_DIR, "credentials.env");
 
 function checkFilePermissions(filePath: string): void {
@@ -32,11 +33,37 @@ export function loadCredentials(): { apiKey: string; apiBaseUrl: string; efin?: 
   return { apiKey, apiBaseUrl, efin: process.env.TAX_EFIN };
 }
 
+/**
+ * Loads taxpayer data by merging public (taxpayer.json) and private (taxpayer-private.json) files.
+ * Private file contains sensitive data (SSN, DOB, address, bank account, prior year AGI).
+ * Public file contains everything else (income, deductions, credits, filing status).
+ * Claude only sees data through MCP tools (sanitized). The private file is never exposed to Claude.
+ */
 export function loadTaxpayerData(): TaxpayerData {
   checkFilePermissions(TAXPAYER_PATH);
-  const raw = readFileSync(TAXPAYER_PATH, "utf-8");
-  const parsed = JSON.parse(raw);
-  const result = taxpayerSchema.safeParse(parsed);
+  const publicRaw = readFileSync(TAXPAYER_PATH, "utf-8");
+  const publicData = JSON.parse(publicRaw);
+
+  // Merge private data if it exists
+  let merged = { ...publicData };
+  if (existsSync(TAXPAYER_PRIVATE_PATH)) {
+    checkFilePermissions(TAXPAYER_PRIVATE_PATH);
+    const privateRaw = readFileSync(TAXPAYER_PRIVATE_PATH, "utf-8");
+    const privateData = JSON.parse(privateRaw);
+
+    // Private fields override/merge into public
+    merged = {
+      ...merged,
+      ...privateData,
+      // Deep merge address: private address takes precedence, but keep state from public if needed
+      address: privateData.address ?? merged.address,
+    };
+
+    // Remove instruction fields
+    delete merged._instructions;
+  }
+
+  const result = taxpayerSchema.safeParse(merged);
   if (!result.success) {
     const issues = result.error.issues
       .map((i) => `  - ${i.path.join(".")}: ${i.message}`)
