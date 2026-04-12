@@ -1,32 +1,47 @@
 # tax-workflow-mcp
 
-A Claude Code MCP server + skill for end-to-end US personal income tax filing. Guides you through income collection, deduction analysis, tax calculation, form generation, and IRS e-filing — all while keeping your sensitive data (SSN, bank info, raw income) completely local.
+A Claude Code MCP server + skill for end-to-end US personal income tax filing. Calculates your taxes, fills official IRS PDF forms, generates step-by-step filing instructions — all locally, with no external API required. Your sensitive data (SSN, bank info) never enters Claude's context.
 
 ## How It Works
 
-Claude orchestrates a 6-phase tax filing workflow by calling tools on this MCP server. The server reads your data from local files and returns **sanitized summaries only** — your SSN, bank account, and employer EINs never enter Claude's context.
-
 ```
-You <-> Claude Code <-> MCP Server <-> Local Files (~/.tax-workflow/)
-                                    \-> Tax API (form gen, e-file)
+You fill in taxpayer.json + taxpayer-private.json (one time)
+        |
+Claude Code + tax-workflow skill
+        |
+MCP Server reads your data locally
+        |
+    Calculates federal + state + NRA taxes
+        |
+    Fills official IRS PDF forms with pdf-lib
+        |
+    Generates filing summary (MD + PDF) with step-by-step instructions
+        |
+Output: ready-to-file PDFs at ~/.tax-workflow/returns/YYYY/
 ```
 
-### MCP Tools
+**No external API needed.** The skill downloads official IRS fillable PDFs, fills them with your calculated tax data using `pdf-lib`, and saves completed forms locally. You print, sign, and mail — or use IRS Free File to e-file.
+
+**Privacy by design.** Your data is split into two files:
+- `taxpayer.json` (public) — income, deductions, credits. Claude sees this via MCP tools (sanitized).
+- `taxpayer-private.json` (private) — SSN, DOB, address, bank account. **Claude never sees this.** Only the MCP server reads it at runtime.
+
+### MCP Tools (10)
 
 | Tool | Description |
 |------|-------------|
 | `get_filing_status` | Filing status, dependents, state (no SSN) |
 | `list_income_sources` | Income totals by type (no EINs) |
 | `analyze_deductions` | Standard vs. itemized comparison + credit eligibility |
-| `calculate_tax` | Federal tax liability, effective rate, refund/owed |
-| `generate_forms` | Generate 1040 + schedules as PDFs via tax API |
+| `calculate_tax` | Federal + state tax liability, effective rate, refund/owed |
+| `generate_forms` | Fill official IRS PDF forms locally (or via tax API if configured) |
 | `review_return` | Validate return completeness (pass/warn/fail checklist) |
-| `submit_efile` | Submit to IRS via e-file API (requires explicit confirmation) |
+| `submit_efile` | Submit to IRS via e-file API (requires API + explicit confirmation) |
 | `check_efile_status` | Poll e-file acceptance status |
 | `get_state_summary` | State filing requirements, residency status, calculator availability |
 | `calculate_spt` | Run Substantial Presence Test for residency determination |
 
-## Setup
+## Quick Start
 
 ### 1. Clone and build
 
@@ -37,20 +52,39 @@ npm install
 npm run build
 ```
 
-### 2. Create your data directory
+### 2. Create your data files
 
 ```bash
 mkdir -p ~/.tax-workflow
+
+# Public data (income, deductions — Claude can see via MCP)
 cp templates/taxpayer-template.json ~/.tax-workflow/taxpayer.json
+
+# Private data (SSN, address, bank — Claude NEVER sees this)
+cp templates/taxpayer-private-template.json ~/.tax-workflow/taxpayer-private.json
+
+# API credentials (optional — not needed for individual taxpayers)
 cp templates/credentials-template.env ~/.tax-workflow/credentials.env
-chmod 600 ~/.tax-workflow/taxpayer.json ~/.tax-workflow/credentials.env
+
+# Secure all files
+chmod 600 ~/.tax-workflow/taxpayer.json ~/.tax-workflow/taxpayer-private.json ~/.tax-workflow/credentials.env
 ```
 
 ### 3. Fill in your data
 
-Edit `~/.tax-workflow/taxpayer.json` with your tax information (SSN, income, deductions, etc.).
+**Public file** (`~/.tax-workflow/taxpayer.json`):
+- Filing status, residency type
+- Income: W-2 wages, 1099-INT, 1099-DIV, 1099-B, 1099-NEC, etc.
+- Deductions: mortgage interest, SALT, charitable, HSA, student loans
+- Credits: children, education, energy
+- State residency
 
-Edit `~/.tax-workflow/credentials.env` with your tax API key and base URL.
+**Private file** (`~/.tax-workflow/taxpayer-private.json`):
+- SSN
+- Date of birth
+- Full address
+- Bank account (for direct deposit refund)
+- Prior year AGI (for e-file identity verification)
 
 ### 4. Register in Claude Code
 
@@ -61,36 +95,81 @@ Add to `~/.claude/settings.json`:
   "mcpServers": {
     "tax-workflow": {
       "command": "node",
-      "args": ["/path/to/tax-workflow/dist/index.js"]
+      "args": ["/absolute/path/to/tax-workflow/dist/index.js"]
     }
   }
 }
 ```
 
-**No API key needed!** For individual taxpayers, the skill fills official IRS PDF forms locally using `pdf-lib`. No external service required. Just fill in your `taxpayer.json` and `taxpayer-private.json`, then ask Claude to generate your tax forms.
+Replace `/absolute/path/to/tax-workflow` with the actual path where you cloned the repo.
 
-### 5. Install the skill
+### 5. Generate your tax forms
 
-Copy the skill into your Claude Code skills directory:
+**Option A — Via Claude Code (interactive):**
+
+Restart Claude Code and say: *"Help me file my taxes"*
+
+Claude will walk you through the 6-phase workflow, calling MCP tools to calculate and generate forms.
+
+**Option B — Direct script (non-interactive):**
 
 ```bash
-cp -r skills/tax-workflow ~/.claude/skills/skills/tax-workflow
+cd /path/to/tax-workflow
+npx tsx scripts/generate-my-return.ts
 ```
 
-Or if you cloned the [skills repo](https://github.com/PeterGuk540/tax-workflow), it may already be in place.
+This generates all forms + filing summary in one shot.
 
-### 6. Verify
+### 6. Review and file
 
-Restart Claude Code and ask: *"Check my tax filing status"*
+Your completed forms are at `~/.tax-workflow/returns/YYYY/`:
 
-## Workflow Phases
+```
+f1040.pdf              # Filled Form 1040 (federal return)
+f1040s1.pdf            # Schedule 1 (if needed)
+f1040sd.pdf            # Schedule D (capital gains/losses)
+f8949.pdf              # Form 8949 (transaction details)
+il-1040.pdf            # State return (IL, CA, or NY)
+FILING-SUMMARY.md      # Step-by-step filing instructions (markdown)
+FILING-SUMMARY.pdf     # Same instructions as PDF
+MAILING-PACKET.md      # Mailing instructions (if forms require mail)
+```
 
-1. **Setup & Profile** — Verify taxpayer data is loaded correctly
-2. **Income Collection** — Confirm all income sources and totals
-3. **Deduction & Credit Analysis** — Standard vs. itemized recommendation, identify credits
-4. **Tax Calculation** — AGI, taxable income, tax liability, refund or amount owed
-5. **Form Generation & Review** — Generate PDFs, validate completeness
-6. **E-File Submission** — Submit to IRS with explicit confirmation
+The **FILING-SUMMARY.pdf** contains everything you need: tax summary, where to mail, how to e-file, payment instructions, deadlines, and a filing checklist.
+
+## Supported Forms (24)
+
+### Federal
+| Form | Purpose |
+|------|---------|
+| Form 1040 | Standard income tax return |
+| Form 1040-NR | Non-resident alien return |
+| Form 1040-V | Payment voucher |
+| Form 1040-X | Amended return |
+| Form 4868 | Extension request |
+| Schedule 1 | Additional income / above-the-line deductions |
+| Schedule 2 | AMT / additional taxes |
+| Schedule 3 | Additional credits |
+| Schedule A | Itemized deductions |
+| Schedule B | Interest / dividends (>$1,500) |
+| Schedule C | Self-employment income |
+| Schedule D | Capital gains / losses |
+| Schedule E | Rental income |
+| Schedule EIC | Earned income credit |
+| Schedule SE | Self-employment tax |
+| Form 8949 | Securities transaction details |
+| Form 8889 | HSA |
+| Form 8863 | Education credits |
+| Form 8812 | Child tax credit |
+| Form 8843 | Exempt individuals (F/J/M/Q visa) |
+| Form 8833 | Treaty disclosure |
+
+### State
+| Form | State |
+|------|-------|
+| IL-1040 | Illinois (flat 4.95%) |
+| CA 540 | California (9 brackets, 1%–12.3%) |
+| NY IT-201 | New York (8 brackets + NYC tax) |
 
 ## Supported Income Types
 
@@ -98,103 +177,86 @@ Restart Claude Code and ask: *"Check my tax filing status"*
 - 1099-NEC (freelance/contract)
 - 1099-INT (interest)
 - 1099-DIV (dividends)
-- 1099-B (capital gains)
+- 1099-B (capital gains — stocks, options, crypto)
 - 1099-R (retirement distributions)
 - SSA-1099 (Social Security)
 - Schedule E (rental income)
 
 ## State Tax Support
 
-Built-in state tax calculators for the three most common income tax states:
-
-| State | Form | Calculator | Notes |
-|-------|------|-----------|-------|
-| California | CA 540 | 9 brackets (1%–12.3%) | Mental health surcharge 1% over $1M |
-| New York | NY IT-201 | 8 brackets (4%–10.9%) | NYC resident tax additional 3.078%–3.876% |
-| Illinois | IL-1040 | Flat 4.95% | $2,625 personal exemption per person |
-
-**No-income-tax states** (TX, FL, AK, NV, SD, WA, WY) are auto-detected — no return needed.
-
-**Other states** are flagged as requiring a return but calculation is deferred to the tax API during form generation.
-
-Configure your state residency in `taxpayer.json`:
-
-```json
-"state_residency": [
-  { "state": "CA", "status": "full_year" }
-]
-```
-
-Supports `full_year`, `part_year` (with `months_resided` and `state_wages`), and `non_resident` statuses.
+Built-in calculators for CA, NY, and IL. No-income-tax states (TX, FL, AK, NV, SD, WA, WY) are auto-detected. Other states are flagged for manual filing.
 
 ## Non-Resident Alien (NRA) Support
 
-Full support for non-resident alien tax filing:
-
-- **Residency determination** — built-in Substantial Presence Test calculator with F/J/M/Q visa exemptions
-- **Form 1040-NR** — NRA-specific tax calculation (US-sourced income only, no standard deduction)
+- **Substantial Presence Test** calculator with F/J/M/Q visa exemptions
+- **Form 1040-NR** — US-sourced income only, no standard deduction
 - **Dual-status returns** — 1040 + 1040-NR with proportional income allocation
-- **Form 8843** — auto-generated for F/J/M/Q visa holders (must be mailed — triggers mailing packet)
-- **Tax treaty benefits** — 10 pre-populated treaties (China, India, South Korea, Japan, Canada, UK, Germany, France, Mexico, Brazil)
-- **Form 8833** — auto-generated when treaty benefits are claimed
+- **Form 8843** — auto-generated for exempt individuals (must be mailed)
+- **Tax treaties** — 10 pre-populated (China, India, South Korea, Japan, Canada, UK, Germany, France, Mexico, Brazil)
+- **Form 8833** — auto-generated when treaty benefits claimed
 
-Configure NRA details in `taxpayer.json`:
+## Security Model
 
-```json
-"residency_type": "non_resident_alien",
-"visa_type": "F-1",
-"country_of_tax_residence": "China",
-"treaty": { "country": "China", "article": "Article 20", "benefit_type": "student_scholarship", "exempt_amount": 5000 }
+| Data | Where it lives | Claude sees it? |
+|------|---------------|----------------|
+| SSN, DOB, address, bank account | `taxpayer-private.json` | **Never** |
+| Income, deductions, credits | `taxpayer.json` | Yes, via MCP (sanitized) |
+| Filled PDF forms | `~/.tax-workflow/returns/` | Never (only file paths) |
+| API credentials | `credentials.env` | Never |
+
+- All files `chmod 600` (owner-read only)
+- Private data only read by MCP server at runtime
+- Filled PDFs stay local, never pushed to any remote
+- `~/.tax-workflow/` is excluded from git via `.gitignore`
+
+## API (Optional)
+
+**No API is needed for individual taxpayers.** The skill fills IRS PDFs locally.
+
+If you have access to a tax preparation API (for automated e-filing), configure it in `~/.tax-workflow/credentials.env`:
+
+```env
+TAX_API_KEY=your-api-key
+TAX_API_BASE_URL=https://api.example.com
 ```
 
-## Security
-
-- Sensitive data (SSN, bank info, EINs) **never enters Claude's context**
-- The MCP server acts as a privacy firewall, returning only sanitized summaries
-- All local files secured with `chmod 600` (owner-read only)
-- MCP server never logs sensitive data
-- E-file submission requires explicit user confirmation
-
-## Tax API Providers
-
-This server is designed to work with any tax preparation SaaS API. Configure your provider in `credentials.env`:
-
-- [Avalara](https://www.avalara.com/) — Tax compliance APIs
-- [Drake Software](https://www.drakesoftware.com/) — Professional tax preparation
-- [Intuit Tax API](https://developer.intuit.com/) — TurboTax partner integration
+The `generate_forms` tool automatically detects whether an API is configured and falls back to local PDF filling if not.
 
 ## Development
 
 ```bash
-# Run tests
-npm test
-
-# Watch mode
-npm run test:watch
-
-# Dev mode (no build step)
-npm run dev
-
-# Build
-npm run build
+npm test              # Run tests (163 tests, 27 files)
+npm run test:watch    # Watch mode
+npm run dev           # Dev mode (tsx, no build)
+npm run build         # Production build
 ```
 
 ### Project Structure
 
 ```
 src/
-  index.ts              # MCP server entry point (10 tools registered)
-  schema.ts             # Zod schema for taxpayer.json validation
-  config.ts             # Loads credentials + taxpayer data, checks permissions
-  sanitize.ts           # Strips sensitive fields from responses
+  index.ts              # MCP server entry point (10 tools)
+  schema.ts             # Zod schema for taxpayer data validation
+  config.ts             # Loads public + private data, merges, validates
+  sanitize.ts           # Strips sensitive fields from MCP responses
   tax-calculator.ts     # Federal tax brackets, AGI, deductions, credits
-  api-client.ts         # HTTP client for tax SaaS API with retry
-  tools/                # 9 MCP tool handlers
-  state-tax/            # State tax calculators (CA, NY, IL) + registry
-  form-filler/          # Local PDF form filling (pdf-lib): selector, mapper, filler, 24 form mappers
+  filing-summary.ts     # Generates filing instructions (MD + PDF)
+  irs-addresses.ts      # State -> IRS mailing address mapping
+  api-client.ts         # HTTP client for optional tax API
+  tools/                # 10 MCP tool handlers
+  state-tax/            # State calculators (CA, NY, IL) + registry
+  nra/                  # NRA support (SPT, treaties, 8843, dual-status)
+  form-filler/          # PDF form filling (24 form mappers + orchestrator)
   utils/                # Retry wrapper, workflow status tracker
-templates/              # Blank templates for user data
-tests/                  # 82 tests across 16 test files
+scripts/
+  generate-my-return.ts # Direct form generation script
+  inspect-pdf-fields.ts # PDF field name discovery utility
+templates/
+  taxpayer-template.json          # Public data template
+  taxpayer-private-template.json  # Private data template (SSN, address)
+  credentials-template.env        # Optional API credentials
+  irs-forms/2025/                 # 24 bundled official IRS/state PDFs
+tests/                            # 163 tests across 27 files
 ```
 
 ## License
