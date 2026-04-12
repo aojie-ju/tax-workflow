@@ -67,6 +67,8 @@ Add to `~/.claude/settings.json`:
 }
 ```
 
+**No API key needed!** For individual taxpayers, the skill fills official IRS PDF forms locally using `pdf-lib`. No external service required. Just fill in your `taxpayer.json` and `taxpayer-private.json`, then ask Claude to generate your tax forms.
+
 ### 5. Install the skill
 
 Copy the skill into your Claude Code skills directory:
@@ -189,6 +191,7 @@ src/
   api-client.ts         # HTTP client for tax SaaS API with retry
   tools/                # 9 MCP tool handlers
   state-tax/            # State tax calculators (CA, NY, IL) + registry
+  form-filler/          # Local PDF form filling (pdf-lib): selector, mapper, filler, 24 form mappers
   utils/                # Retry wrapper, workflow status tracker
 templates/              # Blank templates for user data
 tests/                  # 82 tests across 16 test files

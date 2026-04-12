@@ -12,6 +12,7 @@ vi.mock("../../src/config.js", () => ({
     state_residency: [{ state: "CA", status: "full_year" }],
     states_filed: ["CA"],
   }),
+  loadCredentialsOptional: () => ({ apiKey: "test-key", apiBaseUrl: "https://api.example.com" }),
   getReturnsDir: () => "/tmp/test-tax-returns/2025",
 }));
 

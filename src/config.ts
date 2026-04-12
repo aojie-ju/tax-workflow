@@ -73,6 +73,14 @@ export function loadTaxpayerData(): TaxpayerData {
   return result.data;
 }
 
+export function loadCredentialsOptional(): { apiKey: string; apiBaseUrl: string; efin?: string } | null {
+  try {
+    return loadCredentials();
+  } catch {
+    return null;
+  }
+}
+
 export function getTaxDir(): string {
   return TAX_DIR;
 }
