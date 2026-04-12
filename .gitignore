@@ -1,2 +1,9 @@
 node_modules/
 dist/
+
+# User's personal tax data — NEVER commit
+.tax-workflow/
+**/taxpayer.json
+**/taxpayer-private.json
+**/credentials.env
+**/returns/
