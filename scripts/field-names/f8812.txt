@@ -1,0 +1,40 @@
+
+PDF: templates/irs-forms/2025/f8812.pdf
+Fields found: 36
+
+  "topmostSubform[0].Page1[0].p1-t1[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t4[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t5[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t6[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t7[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t8[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t9[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t10[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t11[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t12[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t13[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t14[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t15[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t16[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t17[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t18[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t19[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t20[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t21[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t22[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t23[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t24[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t25[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t26[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t27[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t28[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t29[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t30[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t31[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p1-t32[0]" — PDFTextField
+  "topmostSubform[0].Page1[0].p2-cb2" — PDFCheckBox
+  "topmostSubform[0].Page1[0].p2-cb4" — PDFCheckBox
+  "topmostSubform[0].Page2[0].Line4aChartTable[0].Line4aChartTableRow5[0].EarnedIncome[0].EarnedIncomeCalc[0].p2-t1[0]" — PDFTextField
+  "topmostSubform[0].Page2[0].Line4aChartTable[0].Line4aChartTableRow5[0].EarnedIncome[0].SubtractAmounts[0].p2-t2[0]" — PDFTextField
+  "topmostSubform[0].Page2[0].Line4aChartTable[0].Line4aChartTableRow5[0].EarnedIncome[0].AddNontaxable[0].p2-t3[0]" — PDFTextField
+  "topmostSubform[0].Page2[0].Line4aChartTable[0].Line4aChartTableRow5[0].EarnedIncome[0].p2-t4[0]" — PDFTextField

@@ -1,0 +1,106 @@
+
+PDF: templates/irs-forms/2025/il-1040.pdf
+Fields found: 102
+
+  "Fiscal year ending year" — PDFTextField
+  "Fiscal year ending month" — PDFTextField
+  "step1-A-firstnamemi" — PDFTextField
+  "step1-A-lastname" — PDFTextField
+  "Step1-A-dob" — PDFTextField
+  "step1-A-ssn" — PDFTextField
+  "step1-A-spousefirstnamemi" — PDFTextField
+  "step1-A-spouselastname" — PDFTextField
+  "step1-A-spousedob" — PDFTextField
+  "step1-A-spousessn" — PDFTextField
+  "step1-A-mailingaddress" — PDFTextField
+  "step1-A-aptno" — PDFTextField
+  "step1-A-city" — PDFTextField
+  "step1-A-state" — PDFTextField
+  "step1-A-zip" — PDFTextField
+  "step1-A-foreignnation" — PDFTextField
+  "step1-A-county" — PDFTextField
+  "step1-A-email" — PDFTextField
+  "filing_status" — PDFCheckBox
+  "dependent_you" — PDFCheckBox
+  "dependent_status" — PDFCheckBox
+  "residency" — PDFCheckBox
+  "Federally adjusted income" — PDFTextField
+  "Federally tax-exempt interest" — PDFTextField
+  "Other additions" — PDFTextField
+  "Total income" — PDFTextField
+  "step3-5" — PDFTextField
+  "step3-6" — PDFTextField
+  "step3-7" — PDFTextField
+  "Total of your subtractions" — PDFTextField
+  "Illinois base income" — PDFTextField
+  "Exemption amount" — PDFTextField
+  "over_65_you" — PDFCheckBox
+  "over_65_spouse" — PDFCheckBox
+  "65 or older exemption amount" — PDFTextField
+  "blind_you" — PDFCheckBox
+  "blind" — PDFCheckBox
+  "Legally blind exemption amount" — PDFTextField
+  "Claiming dependents" — PDFTextField
+  "Exemption allowance" — PDFTextField
+  "Illinois net income from Schedule NR" — PDFTextField
+  "Multiply residency rate" — PDFTextField
+  "Recapture of investment tax credits" — PDFTextField
+  "Income tax" — PDFTextField
+  "Income tax paid to another state" — PDFTextField
+  "Schedule ICR" — PDFTextField
+  "Credit amount from Schedule 1299-C" — PDFTextField
+  "Total of your credits" — PDFTextField
+  "Tax after nonrefundable credits" — PDFTextField
+  "Household employment tax" — PDFTextField
+  "Use tax" — PDFTextField
+  "Compassionate Use of Medical Cannabis Program Act" — PDFTextField
+  "Total Tax" — PDFTextField
+  "Total tax from Page 1" — PDFTextField
+  "Illinois Income Tax withheld" — PDFTextField
+  "Estimated payments" — PDFTextField
+  "Pass-through withholding" — PDFTextField
+  "Pass-through entity tax credit" — PDFTextField
+  "Earned Income Tax Credit from Schedule IL-E/EIC" — PDFTextField
+  "Child Tax credit from Sch.IL-EITC" — PDFTextField
+  "Total payments and refundable credit" — PDFTextField
+  "If Line 31 is greater" — PDFTextField
+  "If Line 24 is greater" — PDFTextField
+  "Late-payment penalty for underpayment" — PDFTextField
+  "Check if at least twothirds of your federal gross income is from farming" — PDFCheckBox
+  "Check if you or your spouse are 65 or older and permanently living in a nursing home" — PDFCheckBox
+  "Check if your income was not received evenly during the year and you annualized your income on Form IL2210" — PDFCheckBox
+  "Check if you were not required to file an Illinois Individual Income Tax return in the previous tax year" — PDFCheckBox
+  "Voluntary charitable donations" — PDFTextField
+  "Total penalty and donations" — PDFTextField
+  "Overpayment amount" — PDFTextField
+  "Refunded to you" — PDFTextField
+  "Routing number" — PDFTextField
+  "account_type" — PDFCheckBox
+  "Account number" — PDFTextField
+  "refund" — PDFCheckBox
+  "Amount to be credited forwarded" — PDFTextField
+  "Amount you owe" — PDFTextField
+  "Check this box and include your email address in Step 1 if IDOR may share your income and other information from this return" — PDFCheckBox
+  "Self" — PDFCheckBox
+  "Spouse_3" — PDFCheckBox
+  "Dependents" — PDFCheckBox
+  "date_2" — PDFTextField
+  "DaytimeAreaCode_1" — PDFTextField
+  "phone_number_1" — PDFTextField
+  "PrintType paid preparers namePaid Preparer Use Only" — PDFTextField
+  "Paid preparers signaturePaid Preparer Use Only" — PDFTextField
+  "Date mmddyyyyPaid Preparer Use Only" — PDFTextField
+  "Check if" — PDFCheckBox
+  "Paid Preparers PTINCheck if selfemployed" — PDFTextField
+  "Firms name" — PDFTextField
+  "Firms FEIN" — PDFTextField
+  "Firms address" — PDFTextField
+  "DaytimeAreaCode_2" — PDFTextField
+  "phone_number_2" — PDFTextField
+  "area code" — PDFTextField
+  "phone_number_3" — PDFTextField
+  "Check if the Department may" — PDFCheckBox
+  "date_1" — PDFTextField
+  "step12-designeesig" — PDFTextField
+  "Print" — PDFButton
+  "Reset" — PDFButton

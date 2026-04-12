@@ -1,0 +1,173 @@
+
+PDF: templates/irs-forms/2025/ca-540.pdf
+Fields found: 169
+
+  "540_form_1035 CB" — PDFCheckBox
+  "540_form_1041" — PDFTextField
+  "540_form_1043" — PDFTextField
+  "540_form_1045" — PDFTextField
+  "540_form_1042" — PDFTextField
+  "540_form_1044" — PDFTextField
+  "540_form_1046" — PDFTextField
+  "540_form_1039" — PDFTextField
+  "540_form_1037" — PDFTextField
+  "540_form_1038" — PDFTextField
+  "540_form_1029 CB" — PDFCheckBox
+  "540_form_1040 CB" — PDFCheckBox
+  "540_form_1028" — PDFTextField
+  "540_form_1030" — PDFTextField
+  "540_form_1031" — PDFTextField
+  "540_form_1032" — PDFTextField
+  "540_form_1033" — PDFTextField
+  "540_form_1034" — PDFTextField
+  "540_form_1024" — PDFTextField
+  "540_form_1025" — PDFTextField
+  "540_form_1027" — PDFTextField
+  "540_form_1026" — PDFTextField
+  "540_form_1023" — PDFTextField
+  "540_form_1022" — PDFTextField
+  "540_form_1021" — PDFTextField
+  "540_form_1018" — PDFTextField
+  "540_form_1019" — PDFTextField
+  "540_form_1017" — PDFTextField
+  "540_form_1016" — PDFTextField
+  "540_form_1015" — PDFTextField
+  "540_form_1013" — PDFTextField
+  "540_form_1014" — PDFTextField
+  "540_form_1012" — PDFTextField
+  "540_form_1011" — PDFTextField
+  "540_form_1010" — PDFTextField
+  "540_form_1008" — PDFTextField
+  "540_form_1003" — PDFTextField
+  "540_form_1005" — PDFTextField
+  "540_form_1004" — PDFTextField
+  "540_form_1006" — PDFTextField
+  "540_form_1007" — PDFTextField
+  "540_form_1009" — PDFTextField
+  "540_form_1020" — PDFTextField
+  "540_form_1001 CB" — PDFCheckBox
+  "540_form_1002" — PDFTextField
+  "540_form_1036 RB" — PDFRadioGroup
+  "540_form_2038" — PDFTextField
+  "540_form_2041" — PDFTextField
+  "540_form_2039" — PDFTextField
+  "540_form_2042" — PDFTextField
+  "540_form_2037" — PDFTextField
+  "540_form_2040" — PDFTextField
+  "540_form_2043" — PDFTextField
+  "540_form_2030" — PDFTextField
+  "540_form_2032" — PDFTextField
+  "540_form_2035" — PDFTextField
+  "540_form_2036" — PDFTextField
+  "540_form_2031" — PDFTextField
+  "540_form_2020" — PDFTextField
+  "540_form_2022" — PDFTextField
+  "540_form_2024" — PDFTextField
+  "540_form_2025" — PDFTextField
+  "540_form_2019" — PDFTextField
+  "540_form_2023" — PDFTextField
+  "540_form_2021" — PDFTextField
+  "540_form_2017" — PDFTextField
+  "540_form_2018" — PDFTextField
+  "540_form_2011" — PDFTextField
+  "540_form_2012" — PDFTextField
+  "540_form_2013" — PDFTextField
+  "540_form_2007" — PDFTextField
+  "540_form_2008" — PDFTextField
+  "540_form_2009" — PDFTextField
+  "540_form_2003" — PDFTextField
+  "540_form_2004" — PDFTextField
+  "540_form_2005" — PDFTextField
+  "540_form_2015" — PDFTextField
+  "540_form_2016" — PDFTextField
+  "540_form_2014" — PDFTextField
+  "540_form_2010" — PDFTextField
+  "540_form_2006" — PDFTextField
+  "540_form_2026 CB" — PDFCheckBox
+  "540_form_2028 CB" — PDFCheckBox
+  "540_form_2027 CB" — PDFCheckBox
+  "540_form_2029 CB" — PDFCheckBox
+  "540_form_2033 CB" — PDFCheckBox
+  "540_form_2034 CB" — PDFCheckBox
+  "540_form_3003" — PDFTextField
+  "540_form_3004" — PDFTextField
+  "540_form_3005" — PDFTextField
+  "540_form_3006" — PDFTextField
+  "540_form_2002" — PDFTextField
+  "540_form_2001" — PDFTextField
+  "540_form_3023" — PDFTextField
+  "540_form_3024" — PDFTextField
+  "540_form_3022" — PDFTextField
+  "540_form_3019" — PDFTextField
+  "540_form_3011" — PDFTextField
+  "540_form_3012" — PDFTextField
+  "540_form_3013" — PDFTextField
+  "540_form_3014" — PDFTextField
+  "540_form_3015" — PDFTextField
+  "540_form_3016" — PDFTextField
+  "540_form_3018" — PDFTextField
+  "540_form_3020 RB" — PDFRadioGroup
+  "540_form_3008" — PDFTextField
+  "540_form_3009" — PDFTextField
+  "540_form_3010" — PDFTextField
+  "540_form_3007" — PDFTextField
+  "540_form_3021 CB" — PDFCheckBox
+  "540_form_3025" — PDFTextField
+  "540_form_3026" — PDFTextField
+  "540_form_3017" — PDFTextField
+  "540_form_3027" — PDFTextField
+  "540_form_4020" — PDFTextField
+  "540_form_4021" — PDFTextField
+  "540_form_4022" — PDFTextField
+  "540_form_4019" — PDFTextField
+  "540_form_4018" — PDFTextField
+  "540_form_4017" — PDFTextField
+  "540_form_4016" — PDFTextField
+  "540_form_4013" — PDFTextField
+  "540_form_4014" — PDFTextField
+  "540_form_4015" — PDFTextField
+  "540_form_4011" — PDFTextField
+  "540_form_4012" — PDFTextField
+  "540_form_4009" — PDFTextField
+  "540_form_4010" — PDFTextField
+  "540_form_4006" — PDFTextField
+  "540_form_4007" — PDFTextField
+  "540_form_4008" — PDFTextField
+  "540_form_4003" — PDFTextField
+  "540_form_4004" — PDFTextField
+  "540_form_4005" — PDFTextField
+  "540_form_4023" — PDFTextField
+  "540_form_4024" — PDFTextField
+  "540_form_5010" — PDFTextField
+  "540_form_5014" — PDFTextField
+  "540_form_5015" — PDFTextField
+  "540_form_5011" — PDFTextField
+  "540_form_5007" — PDFTextField
+  "540_form_5003" — PDFTextField
+  "540_form_5005" — PDFTextField
+  "540_form_5006" — PDFTextField
+  "540_form_5012" — PDFTextField
+  "540_form_5008" — PDFTextField
+  "540_form_5016 CB" — PDFCheckBox
+  "540_form_5002" — PDFTextField
+  "540_form_5017 RB" — PDFRadioGroup
+  "540_form_5018 CB" — PDFCheckBox
+  "540_form_5019 CB" — PDFCheckBox
+  "540_form_6002" — PDFTextField
+  "540_form_6009" — PDFTextField
+  "540_form_6006" — PDFTextField
+  "540_form_6010" — PDFTextField
+  "540_form_6004" — PDFTextField
+  "540_form_6005" — PDFTextField
+  "540_form_6007" — PDFTextField
+  "540_form_6003" — PDFTextField
+  "540_form_6001" — PDFTextField
+  "540_form_6008 RB" — PDFRadioGroup
+  "540_form_6003B" — PDFTextField
+  "540_form_6003C" — PDFTextField
+  "540_form_5009A CB" — PDFCheckBox
+  "540_form_5009B CB" — PDFCheckBox
+  "540_form_5013A CB" — PDFCheckBox
+  "540_form_5013B CB" — PDFCheckBox
+  "540_form_5004A CB" — PDFCheckBox
+  "540_form_5004B CB" — PDFCheckBox
