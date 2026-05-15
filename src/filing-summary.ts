@@ -217,7 +217,7 @@ export function generateFilingSummary(
   // Step 5: Payment (if owed)
   if (anyOwed) {
     const nextStep = stateResults.some((sr) => sr.requires_return) ? "5" : "4";
-    lines.push(`### Step ${nextStep}: Pay Amount Owed`);
+    lines.push(`### Step ${nextStep}: Payment Instructions`);
     lines.push("");
     if (federalResult.refund_or_owed < 0) {
       lines.push(`**Federal amount owed: ${fmt(Math.abs(federalResult.refund_or_owed))}**`);
