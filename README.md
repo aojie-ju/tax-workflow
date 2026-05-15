@@ -225,11 +225,34 @@ The `generate_forms` tool automatically detects whether an API is configured and
 ## Development
 
 ```bash
-npm test              # Run tests (163 tests, 27 files)
+npm test              # Run tests (190 tests, 29 files)
 npm run test:watch    # Watch mode
 npm run dev           # Dev mode (tsx, no build)
 npm run build         # Production build
 ```
+
+### Capital Gains Treatment
+
+Capital gains and losses follow Schedule D netting and the Qualified Dividends
+and Capital Gain Tax Worksheet (Form 1040 instructions):
+
+- **Short-term gains** taxed at ordinary income brackets.
+- **Long-term gains** + **qualified dividends** taxed at LTCG brackets
+  (0% / 15% / 20%), stacked on top of ordinary taxable income.
+- **Net capital losses** limited to $3,000/year against ordinary income; the
+  remainder appears as `capital_loss_carryforward` in `calculate_tax` output
+  (manual carryforward to next year — not yet auto-applied).
+
+### Privacy Hardening
+
+- Every MCP tool response passes through `assertSafeForClaude`, which throws
+  immediately if a forbidden key (SSN, EIN, bank account, etc.) appears
+  anywhere in the response. This is a defense-in-depth guardrail against
+  future tool handlers accidentally returning raw taxpayer data.
+- The external tax API client (used only when `credentials.env` is configured)
+  no longer propagates the upstream response body in error messages — bodies
+  can echo back PII the API received. Set `TAX_DEBUG=1` to log a scrubbed
+  copy to stderr for debugging.
 
 ### Project Structure
 
