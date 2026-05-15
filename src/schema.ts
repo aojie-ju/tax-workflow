@@ -291,6 +291,16 @@ export const taxpayerSchema = z.object({
     institution: z.string().min(1),
     program_director: z.string().optional(),
     visa_type: z.string().min(1),
+    /**
+     * Count of calendar years the individual has been present in the US,
+     * INCLUDING the current tax year. Convention:
+     *   - `years_in_us: 1` = first calendar year of US presence
+     *   - `years_in_us: 5` = fifth calendar year (last year in the F-1/M-1
+     *     student FICA-exempt window per IRC §3121(b)(19))
+     *   - `years_in_us: 6` = sixth calendar year — past the student window
+     * Any partial calendar year of US presence counts as a full year for
+     * substantial-presence / exempt-individual purposes (Pub. 519 ch. 1).
+     */
     years_in_us: z.number().int().min(0),
   }).optional(),
   treaty: z.object({

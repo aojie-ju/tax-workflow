@@ -106,6 +106,18 @@ export async function fillFormsLocally(
       if (formDef.requiresMailing) {
         result.mailRequiredForms.push(formDef.name);
       }
+
+      // Form 8316 uses radio groups (A, 1, 3, 5, 7) whose option names vary
+      // across IRS PDF revisions. pdf-lib silently no-ops on unknown option
+      // names, so the radio selections may not stick — warn the taxpayer to
+      // hand-verify before mailing.
+      if (formDef.id === "f8316") {
+        result.warnings.push(
+          "Form 8316: please visually verify the 5 radio buttons (Yes/No questions on " +
+            "lines A, 1, 3, 5, 7) in the rendered PDF before mailing. pdf-lib may silently " +
+            "skip radio selections if the PDF revision has different option names.",
+        );
+      }
     } catch (err) {
       result.warnings.push(`Failed to generate ${formDef.name}: ${(err as Error).message}`);
     }

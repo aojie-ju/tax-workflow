@@ -43,10 +43,13 @@ export function detectErroneousFicaWithholding(data: TaxpayerData): FicaRefundDe
   }
   const years = data.exempt_individual?.years_in_us ?? 0;
   const exemptType = data.exempt_individual?.type;
-  if (exemptType === "student" && years >= 5) {
+  // IRC §3121(b)(19): F-1/M-1 students are exempt for 5 calendar years
+  // (years 1 through 5 inclusive). Year 6+ is past the window. Per the
+  // `years_in_us` convention in schema.ts, that means years_in_us > 5.
+  if (exemptType === "student" && years > 5) {
     return {
       eligible: false,
-      reason: "F-1/M-1 students are FICA-exempt for only 5 calendar years; you are past the window.",
+      reason: `F-1/M-1 students are FICA-exempt for 5 calendar years. With years_in_us=${years}, you are past the window.`,
       total_erroneous_amount: 0,
       employers: [],
     };

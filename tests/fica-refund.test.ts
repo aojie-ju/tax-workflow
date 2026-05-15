@@ -96,6 +96,76 @@ describe("detectErroneousFicaWithholding", () => {
     expect(detection.total_erroneous_amount).toBe(0);
   });
 
+  it("flags an F-1 student in year 4 with FICA withheld as eligible (clearly in-window)", () => {
+    const data = buildTaxpayer({
+      visa_type: "F-1",
+      residency_type: "non_resident_alien",
+      exempt_individual: {
+        type: "student",
+        institution: "UIUC",
+        visa_type: "F-1",
+        years_in_us: 4,
+      },
+      income: {
+        w2: [
+          {
+            employer: "Acme Corp",
+            wages: 30000,
+            federal_withheld: 2400,
+            state_withheld: 0,
+            social_security_withheld: 1860,
+            medicare_withheld: 435,
+          },
+        ],
+        "1099_nec": [],
+        "1099_int": [],
+        "1099_div": [],
+        "1099_b": [],
+        "1099_r": [],
+        ssa_1099: [],
+        schedule_e_rental: [],
+      },
+    });
+    const detection = detectErroneousFicaWithholding(data);
+    expect(detection.eligible).toBe(true);
+    expect(detection.total_erroneous_amount).toBe(2295);
+  });
+
+  it("flags an F-1 student in year 5 with FICA withheld as eligible (boundary: last exempt year)", () => {
+    const data = buildTaxpayer({
+      visa_type: "F-1",
+      residency_type: "non_resident_alien",
+      exempt_individual: {
+        type: "student",
+        institution: "UIUC",
+        visa_type: "F-1",
+        years_in_us: 5,
+      },
+      income: {
+        w2: [
+          {
+            employer: "Acme Corp",
+            wages: 30000,
+            federal_withheld: 2400,
+            state_withheld: 0,
+            social_security_withheld: 1860,
+            medicare_withheld: 435,
+          },
+        ],
+        "1099_nec": [],
+        "1099_int": [],
+        "1099_div": [],
+        "1099_b": [],
+        "1099_r": [],
+        ssa_1099: [],
+        schedule_e_rental: [],
+      },
+    });
+    const detection = detectErroneousFicaWithholding(data);
+    expect(detection.eligible).toBe(true);
+    expect(detection.total_erroneous_amount).toBe(2295);
+  });
+
   it("does NOT flag an F-1 student in year 6 (past the 5-year exempt window)", () => {
     const data = buildTaxpayer({
       visa_type: "F-1",
