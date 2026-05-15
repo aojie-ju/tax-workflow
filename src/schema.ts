@@ -35,6 +35,7 @@ const dependentSchema = z.object({
   months_in_home: z.number().int().min(0).max(12).optional(),
   qualifying_child: z.boolean().optional(),
   qualifying_relative: z.boolean().optional(),
+  requires_itin: z.boolean().optional(),
 });
 
 // ── Income Forms ──────────────────────────────────────────────────────────────
@@ -198,6 +199,26 @@ const bankAccountSchema = z.object({
   account_type: z.enum(["checking", "savings"]),
 });
 
+// ── ITIN Application (Form W-7) ──────────────────────────────────────────────
+
+const itinApplicationSchema = z.object({
+  applicant_type: z.enum(["primary", "spouse", "dependent"]),
+  dependent_name: z.string().optional(),
+  reason_codes: z.array(z.enum(["a", "b", "c", "d", "e", "f", "g", "h"])).min(1),
+  country_of_citizenship: z.string().min(1),
+  foreign_tax_id: z.string().optional(),
+  visa_type: z.string().optional(),
+  visa_expiration: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  us_mailing_address: addressSchema.optional(),
+  foreign_address: z.object({
+    street: z.string().min(1),
+    city: z.string().min(1),
+    state_province: z.string().optional(),
+    postal_code: z.string().optional(),
+    country: z.string().min(1),
+  }),
+});
+
 // ── Top-level Taxpayer Schema ─────────────────────────────────────────────────
 
 export const taxpayerSchema = z.object({
@@ -230,6 +251,7 @@ export const taxpayerSchema = z.object({
   credits: creditsSchema,
   prior_year_agi: z.number().optional(),
   bank_account: bankAccountSchema.optional(),
+  itin_applications: z.array(itinApplicationSchema).default([]),
   states_filed: z.array(z.string().length(2)).default([]),
   state_residency: z.array(z.object({
     state: z.string().length(2),

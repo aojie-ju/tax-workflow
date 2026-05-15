@@ -201,6 +201,14 @@ export const FORM_REGISTRY: Record<string, FormDefinition> = {
     bundledPath: "forms/f8833.pdf",
     requiresMailing: false,
   },
+  fw7: {
+    id: "fw7",
+    name: "Form W-7 (ITIN Application)",
+    filename: "fw7.pdf",
+    url: `${IRS_BASE}fw7.pdf`,
+    bundledPath: "forms/fw7.pdf",
+    requiresMailing: true,
+  },
   "il-1040": {
     id: "il-1040",
     name: "Illinois Form IL-1040",

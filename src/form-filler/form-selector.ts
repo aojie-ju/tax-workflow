@@ -135,6 +135,27 @@ export function selectRequiredForms(
     include("f8833");
   }
 
+  // ── 15b. Form W-7: any ITIN application needed ────────────────────────────
+
+  if (data.itin_applications && data.itin_applications.length > 0) {
+    include("fw7");
+  }
+
+  // Auto-include W-7 if any dependent has requires_itin: true and no
+  // corresponding itin_applications entry — surface as a warning rather than silently filing.
+  const depsNeedingItin = (data.dependents ?? []).filter(
+    (d) => d.requires_itin === true,
+  );
+  const depAppsByName = new Set(
+    (data.itin_applications ?? [])
+      .filter((a) => a.applicant_type === "dependent")
+      .map((a) => a.dependent_name),
+  );
+  const orphanDeps = depsNeedingItin.filter((d) => !depAppsByName.has(d.first_name));
+  if (orphanDeps.length > 0) {
+    include("fw7");
+  }
+
   // ── 16. Form 1040-V: payment voucher (tax owed) ───────────────────────────
 
   if (federalResult.refund_or_owed < 0) {

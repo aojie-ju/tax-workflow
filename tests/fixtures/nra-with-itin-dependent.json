@@ -1,0 +1,39 @@
+{
+  "tax_year": 2025,
+  "ssn": "123-45-6789",
+  "first_name": "Wei",
+  "last_name": "Chen",
+  "date_of_birth": "1990-03-15",
+  "filing_status": "married_filing_jointly",
+  "spouse_first_name": "Mei",
+  "spouse_last_name": "Chen",
+  "spouse_date_of_birth": "1992-07-22",
+  "address": { "street": "200 Oak St Apt 4", "city": "Champaign", "state": "IL", "zip": "61820" },
+  "dependents": [
+    {
+      "first_name": "Lin",
+      "last_name": "Chen",
+      "date_of_birth": "2018-04-10",
+      "relationship": "child",
+      "requires_itin": true
+    }
+  ],
+  "income": {
+    "w2": [{ "employer": "UIUC", "wages": 50000, "federal_withheld": 5000, "state_withheld": 2000 }],
+    "1099_nec": [], "1099_int": [], "1099_div": [], "1099_b": [],
+    "1099_r": [], "ssa_1099": [], "schedule_e_rental": []
+  },
+  "deductions": {},
+  "credits": { "children": [], "education": [], "retirement_savers": false, "energy_credits": [] },
+  "itin_applications": [
+    {
+      "applicant_type": "dependent",
+      "dependent_name": "Lin",
+      "reason_codes": ["c"],
+      "country_of_citizenship": "China",
+      "foreign_address": { "street": "12 Renmin Rd", "city": "Nanjing", "country": "China" }
+    }
+  ],
+  "states_filed": ["IL"],
+  "residency_type": "resident_alien"
+}
