@@ -1,0 +1,56 @@
+{
+  "tax_year": 2025,
+  "ssn": "222-33-4444",
+  "first_name": "Raj",
+  "last_name": "Patel",
+  "date_of_birth": "1988-11-05",
+  "filing_status": "single",
+  "visa_type": "H-1B",
+  "residency_type": "dual_status",
+  "residency_change_date": "2025-09-30",
+  "country_of_tax_residence": "India",
+  "address": {
+    "street": "1 Hacker Way",
+    "city": "Menlo Park",
+    "state": "CA",
+    "zip": "94025"
+  },
+  "us_presence_days": {
+    "current_year": 273,
+    "prior_year_1": 365,
+    "prior_year_2": 365
+  },
+  "income": {
+    "w2": [
+      {
+        "employer": "Tech Co",
+        "employer_ein": "94-1234567",
+        "wages": 180000,
+        "federal_withheld": 36000,
+        "state_withheld": 12000,
+        "social_security_wages": 168600,
+        "social_security_withheld": 10453.20,
+        "medicare_wages": 180000,
+        "medicare_withheld": 2610
+      }
+    ],
+    "1099_nec": [],
+    "1099_int": [{ "payer": "Chase Bank", "amount": 320 }],
+    "1099_div": [],
+    "1099_b": [],
+    "1099_r": [],
+    "ssa_1099": [],
+    "schedule_e_rental": []
+  },
+  "deductions": {},
+  "credits": {
+    "children": [],
+    "education": [],
+    "retirement_savers": false,
+    "energy_credits": []
+  },
+  "states_filed": ["CA"],
+  "state_residency": [
+    { "state": "CA", "status": "part_year", "months_resided": 9 }
+  ]
+}

@@ -53,6 +53,11 @@ export function calculateNRATax(
     const tax = allocation.total_tax;
     const withheld = allocation.total_withheld;
 
+    // Surface dual-status warnings (standard-deduction denial, §6013(g)
+    // election guidance, treaty saving-clause reminders) on the returned
+    // NRATaxResult so downstream review tooling can see them.
+    const notes: string[] = [...(allocation.warnings ?? [])];
+
     return {
       form_type: "1040-dual-status",
       residency_type: "dual_status",
@@ -68,7 +73,7 @@ export function calculateNRATax(
       forms_required: forms,
       mail_required_forms: mailForms,
       dual_status_allocation: allocation,
-      notes: [],
+      notes,
     };
   }
 

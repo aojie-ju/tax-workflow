@@ -1,0 +1,47 @@
+{
+  "tax_year": 2025,
+  "ssn": "333-44-5555",
+  "first_name": "Sarah",
+  "last_name": "Johnson",
+  "date_of_birth": "1985-03-20",
+  "filing_status": "married_filing_jointly",
+  "spouse_ssn": "444-55-6666",
+  "spouse_first_name": "Mateo",
+  "spouse_last_name": "Garcia",
+  "spouse_date_of_birth": "1986-07-14",
+  "residency_type": "dual_status",
+  "residency_change_date": "2025-01-01",
+  "country_of_tax_residence": "Mexico",
+  "address": {
+    "street": "742 Evergreen Terrace",
+    "city": "Austin",
+    "state": "TX",
+    "zip": "78701"
+  },
+  "income": {
+    "w2": [
+      {
+        "employer": "Acme Corp",
+        "employer_ein": "12-3456789",
+        "wages": 95000,
+        "federal_withheld": 14000,
+        "state_withheld": 0
+      }
+    ],
+    "1099_nec": [],
+    "1099_int": [{ "payer": "Wells Fargo", "amount": 500 }],
+    "1099_div": [],
+    "1099_b": [],
+    "1099_r": [],
+    "ssa_1099": [],
+    "schedule_e_rental": []
+  },
+  "deductions": {},
+  "credits": {
+    "children": [],
+    "education": [],
+    "retirement_savers": false,
+    "energy_credits": []
+  },
+  "states_filed": ["TX"]
+}

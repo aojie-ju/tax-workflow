@@ -66,6 +66,50 @@ export function allocateDualStatusIncome(data: TaxpayerData): DualStatusAllocati
   const totalTax = nrTax + residentTax;
   const refundOrOwed = totalWithheld - totalTax;
 
+  // Actionable warnings for dual-status filers.
+  const warnings: string[] = [];
+
+  // Pub. 519 ch. 6: A dual-status alien cannot use the standard deduction.
+  // The NRA portion of the year must be reported on Form 1040-NR and only
+  // itemized deductions are allowed. The resident portion on Form 1040
+  // similarly cannot claim the full single/MFJ standard deduction outright
+  // when filing dual-status (only itemized deductions on Schedule A, with
+  // limited exceptions). Surface this so downstream review catches it.
+  warnings.push(
+    "Pub. 519 ch. 6: dual-status filers cannot claim the standard deduction. " +
+      "Use itemized deductions (Schedule A) on the resident portion; the NRA " +
+      "portion (Form 1040-NR) is also limited to itemized deductions.",
+  );
+
+  // Pub. 519 ch. 1: NRA spouse of a US citizen/resident may make a §6013(g)
+  // election to be treated as a US resident for the full year and file MFJ.
+  // We don't model the election explicitly in the schema; surface guidance
+  // whenever the filer is MFJ with a dual-status residency_type so the
+  // reviewer can confirm the election statement is attached.
+  if (data.filing_status === "married_filing_jointly") {
+    warnings.push(
+      "Pub. 519 ch. 1: MFJ with a dual-status filer typically requires a " +
+        "§6013(g) (or §6013(h)) election statement signed by both spouses, " +
+        "attaching it to the joint return. Worldwide income of both spouses " +
+        "becomes subject to US tax for the year.",
+    );
+  }
+
+  // Pub. 519 ch. 9: US tax treaties contain a saving clause letting the US
+  // tax its residents as if no treaty existed, but some articles have
+  // exceptions (notably China-US Article 20 for student scholarships). For
+  // a dual-status filer with a treaty entry, flag the saving-clause issue.
+  if (data.treaty) {
+    warnings.push(
+      `Pub. 519 ch. 9: dual-status filer claims treaty benefits under ` +
+        `${data.treaty.country} Article ${data.treaty.article}. The US-` +
+        `${data.treaty.country} treaty saving clause normally allows the US ` +
+        `to tax its residents as if no treaty existed; verify whether this ` +
+        `article qualifies for a saving-clause exception (e.g., China ` +
+        `Article 20(c) preserves the student scholarship exemption).`,
+    );
+  }
+
   return {
     nr_portion: {
       months: nrMonths,
@@ -81,5 +125,6 @@ export function allocateDualStatusIncome(data: TaxpayerData): DualStatusAllocati
     total_tax: totalTax,
     total_withheld: totalWithheld,
     refund_or_owed: refundOrOwed,
+    warnings,
   };
 }

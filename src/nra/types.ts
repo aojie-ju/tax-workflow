@@ -18,6 +18,14 @@ export interface DualStatusAllocation {
   total_tax: number;
   total_withheld: number;
   refund_or_owed: number;
+  /**
+   * Actionable warnings raised by dual-status allocation, e.g., the standard-
+   * deduction denial on the NRA portion (Pub. 519 ch. 6), the §6013(g)
+   * election requirement for an NRA spouse filing jointly (Pub. 519 ch. 1),
+   * or treaty saving-clause exception reminders (Pub. 519 ch. 9).
+   * Optional so existing consumers of allocation results stay compatible.
+   */
+  warnings?: string[];
 }
 
 export interface TreatyBenefit {

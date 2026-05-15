@@ -1,0 +1,58 @@
+{
+  "tax_year": 2025,
+  "ssn": "111-22-3333",
+  "first_name": "Lin",
+  "last_name": "Wang",
+  "date_of_birth": "2000-04-12",
+  "filing_status": "single",
+  "visa_type": "F-1",
+  "residency_type": "dual_status",
+  "residency_change_date": "2025-08-15",
+  "country_of_tax_residence": "China",
+  "address": {
+    "street": "405 N Mathews Ave",
+    "city": "Urbana",
+    "state": "IL",
+    "zip": "61801"
+  },
+  "exempt_individual": {
+    "type": "student",
+    "institution": "UIUC",
+    "visa_type": "F-1",
+    "years_in_us": 1
+  },
+  "us_presence_days": {
+    "current_year": 140,
+    "prior_year_1": 0,
+    "prior_year_2": 0
+  },
+  "income": {
+    "w2": [
+      {
+        "employer": "University of Illinois at Urbana-Champaign",
+        "employer_ein": "37-6000511",
+        "wages": 12000,
+        "federal_withheld": 800,
+        "state_withheld": 350
+      }
+    ],
+    "1099_nec": [],
+    "1099_int": [],
+    "1099_div": [],
+    "1099_b": [],
+    "1099_r": [],
+    "ssa_1099": [],
+    "schedule_e_rental": []
+  },
+  "deductions": {},
+  "credits": {
+    "children": [],
+    "education": [],
+    "retirement_savers": false,
+    "energy_credits": []
+  },
+  "states_filed": ["IL"],
+  "state_residency": [
+    { "state": "IL", "status": "part_year", "months_resided": 5 }
+  ]
+}
