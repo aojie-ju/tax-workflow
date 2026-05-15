@@ -14,6 +14,12 @@ export interface TaxResult {
   total_withheld: number;
   refund_or_owed: number;
   effective_rate: number;
+  // Capital-gains breakdown (Schedule D netting result)
+  net_short_term_gain: number;       // signed
+  net_long_term_gain: number;        // signed
+  qualified_dividends: number;       // taxed at LTCG rate
+  preferential_income: number;       // net LT gain + qualified div eligible for LTCG rates
+  capital_loss_carryforward: number; // unused loss carried to next year (positive magnitude)
 }
 
 // ── Tax Brackets ──────────────────────────────────────────────────────────────
@@ -72,6 +78,24 @@ const BRACKETS_2025: Record<string, Bracket[]> = {
   ],
 };
 
+// ── Long-Term Capital Gain Brackets (2025) ────────────────────────────────────
+// Preferential rate thresholds. Amounts up to zeroMax are taxed at 0%, up to
+// fifteenMax at 15%, above at 20%. Brackets are applied to LT cap gains +
+// qualified dividends, stacked on top of ordinary taxable income.
+
+interface LTCGBrackets {
+  zeroMax: number;
+  fifteenMax: number;
+}
+
+const LTCG_BRACKETS_2025: Record<string, LTCGBrackets> = {
+  single:                      { zeroMax: 48350,  fifteenMax: 533400 },
+  married_filing_jointly:      { zeroMax: 96700,  fifteenMax: 600050 },
+  married_filing_separately:   { zeroMax: 48350,  fifteenMax: 300000 },
+  head_of_household:           { zeroMax: 64750,  fifteenMax: 566700 },
+  qualifying_surviving_spouse: { zeroMax: 96700,  fifteenMax: 600050 },
+};
+
 // ── Standard Deductions ───────────────────────────────────────────────────────
 
 const STANDARD_DEDUCTIONS_2025: Record<string, number> = {
@@ -93,11 +117,82 @@ export function getStandardDeduction(taxYear: number, filingStatus: string): num
   return STANDARD_DEDUCTIONS_2025[filingStatus] ?? 15000;
 }
 
+// ── Capital Gains (Schedule D Netting) ────────────────────────────────────────
+
+export interface CapitalGainsBreakdown {
+  /** Net short-term gain (positive) or loss (negative). */
+  netShortTerm: number;
+  /** Net long-term gain (positive) or loss (negative). */
+  netLongTerm: number;
+  /**
+   * Amount that flows into AGI as ordinary income:
+   *   - Net ST gain (when net total is a gain)
+   *   - Or up to -$3,000 of capital loss (when net total is a loss)
+   */
+  ordinaryAmount: number;
+  /** Amount eligible for LTCG preferential rates (always ≥ 0). */
+  preferentialAmount: number;
+  /** Unused capital loss carried forward to next year (positive magnitude). */
+  carryforward: number;
+}
+
+/**
+ * Implements Schedule D netting: net ST and LT separately, combine, then
+ * categorize the result into ordinary vs. preferential buckets. Net capital
+ * losses are limited to $3,000/year against ordinary income; remainder carries
+ * forward (IRC §1211(b)).
+ */
+export function computeCapitalGains(data: TaxpayerData): CapitalGainsBreakdown {
+  let longGain = 0, longLoss = 0, shortGain = 0, shortLoss = 0;
+  for (const e of data.income["1099_b"]) {
+    const g = e.proceeds - e.cost_basis;
+    if (e.long_term) {
+      if (g >= 0) longGain += g; else longLoss += -g;
+    } else {
+      if (g >= 0) shortGain += g; else shortLoss += -g;
+    }
+  }
+  const netLT = longGain - longLoss;
+  const netST = shortGain - shortLoss;
+  const combined = netLT + netST;
+
+  if (combined <= 0) {
+    // Net loss — deductible up to $3,000/year against ordinary income.
+    const deductible = Math.max(combined, -3000);
+    const carryforward = deductible - combined; // positive (or 0 when fully deductible)
+    return {
+      netShortTerm: netST,
+      netLongTerm: netLT,
+      ordinaryAmount: deductible,
+      preferentialAmount: 0,
+      carryforward,
+    };
+  }
+
+  // Net gain. Allocate between ordinary (ST) and preferential (LT) buckets,
+  // respecting any cross-category offsets.
+  if (netST >= 0 && netLT >= 0) {
+    return { netShortTerm: netST, netLongTerm: netLT, ordinaryAmount: netST, preferentialAmount: netLT, carryforward: 0 };
+  }
+  if (netLT >= 0 && netST < 0) {
+    // ST loss offsets LT gain; the surviving net is long-term preferential.
+    return { netShortTerm: netST, netLongTerm: netLT, ordinaryAmount: 0, preferentialAmount: combined, carryforward: 0 };
+  }
+  // netLT < 0 && netST >= 0: LT loss offsets ST gain; surviving net is short-term ordinary.
+  return { netShortTerm: netST, netLongTerm: netLT, ordinaryAmount: combined, preferentialAmount: 0, carryforward: 0 };
+}
+
+/** Sum of qualified dividends across all 1099-DIV entries. Eligible for LTCG rates. */
+export function getQualifiedDividends(data: TaxpayerData): number {
+  return data.income["1099_div"].reduce((sum, d) => sum + (d.qualified ?? 0), 0);
+}
+
 // ── AGI Computation ───────────────────────────────────────────────────────────
 
 /**
  * Computes Adjusted Gross Income (AGI) by summing all income sources and
- * subtracting above-the-line deductions.
+ * subtracting above-the-line deductions. Capital gains/losses are netted per
+ * Schedule D; net losses are limited to $3,000/year against ordinary income.
  */
 export function computeAGI(data: TaxpayerData): number {
   const { income, deductions } = data;
@@ -113,11 +208,13 @@ export function computeAGI(data: TaxpayerData): number {
   // 1099-INT interest income
   const interest = income["1099_int"].reduce((sum, f) => sum + f.amount, 0);
 
-  // 1099-DIV ordinary dividends
+  // 1099-DIV ordinary dividends (box 1a — includes the qualified portion;
+  // the preferential rate is applied later via the LTCG worksheet, not here).
   const dividends = income["1099_div"].reduce((sum, f) => sum + f.ordinary, 0);
 
-  // 1099-B capital gains/losses
-  const capitalGains = income["1099_b"].reduce((sum, f) => sum + (f.proceeds - f.cost_basis), 0);
+  // 1099-B capital gains/losses — Schedule D netting, with $3,000 loss cap.
+  const cg = computeCapitalGains(data);
+  const capitalGains = cg.ordinaryAmount + cg.preferentialAmount;
 
   // 1099-R distributions (use taxable_amount if provided, else gross_distribution)
   const retirement = income["1099_r"].reduce(
@@ -187,6 +284,38 @@ function computeBracketTax(taxableIncome: number, filingStatus: string, taxYear:
     tax += taxableInBracket * bracket.rate;
   }
   return tax;
+}
+
+/**
+ * Qualified Dividends and Capital Gain Tax Worksheet (Form 1040 instructions).
+ * Splits taxable income into ordinary and preferential portions; taxes ordinary
+ * at bracket rates and preferential at LTCG brackets (0/15/20%) stacked on top
+ * of the ordinary portion.
+ */
+function computeFederalIncomeTax(
+  taxableIncome: number,
+  preferentialIncome: number,
+  filingStatus: string,
+  taxYear: number,
+): number {
+  if (taxableIncome <= 0) return 0;
+  // Preferential income can't exceed taxable income (e.g., when itemized
+  // deductions push taxable income below the gross preferential amount).
+  const pref = Math.max(Math.min(preferentialIncome, taxableIncome), 0);
+  const ordinary = taxableIncome - pref;
+
+  const ordinaryTax = computeBracketTax(ordinary, filingStatus, taxYear);
+
+  const lt = LTCG_BRACKETS_2025[filingStatus] ?? LTCG_BRACKETS_2025["single"];
+  // Preferential income is "stacked" on top of ordinary income for LTCG bracket purposes.
+  const stackStart = ordinary;
+  const stackEnd = ordinary + pref;
+  const zeroBand = Math.max(Math.min(stackEnd, lt.zeroMax) - Math.max(stackStart, 0), 0);
+  const fifteenBand = Math.max(Math.min(stackEnd, lt.fifteenMax) - Math.max(stackStart, lt.zeroMax), 0);
+  const twentyBand = Math.max(stackEnd - Math.max(stackStart, lt.fifteenMax), 0);
+  const ltcgTax = fifteenBand * 0.15 + twentyBand * 0.20;
+
+  return ordinaryTax + ltcgTax;
 }
 
 // ── Credits ───────────────────────────────────────────────────────────────────
@@ -284,8 +413,13 @@ export function calculateFederalTax(data: TaxpayerData): TaxResult {
   // Step 5: Taxable income (cannot be negative)
   const taxableIncome = Math.max(agi - deductionUsed, 0);
 
-  // Step 6: Compute bracket tax
-  const bracketTax = computeBracketTax(taxableIncome, filing_status, tax_year);
+  // Step 6: Compute bracket tax using the Qualified Dividends and Capital Gain
+  // Tax Worksheet — ordinary portion at bracket rates, preferential portion
+  // (net LT gain + qualified dividends) at LTCG rates stacked on top.
+  const cg = computeCapitalGains(data);
+  const qualifiedDividends = getQualifiedDividends(data);
+  const preferentialIncome = cg.preferentialAmount + qualifiedDividends;
+  const bracketTax = computeFederalIncomeTax(taxableIncome, preferentialIncome, filing_status, tax_year);
 
   // Step 7: Credits
   const creditsApplied = computeCredits(data, agi);
@@ -320,5 +454,10 @@ export function calculateFederalTax(data: TaxpayerData): TaxResult {
     total_withheld: Math.round(totalWithheld * 100) / 100,
     refund_or_owed: Math.round(refundOrOwed * 100) / 100,
     effective_rate: Math.round(effectiveRate * 10000) / 10000,
+    net_short_term_gain: Math.round(cg.netShortTerm * 100) / 100,
+    net_long_term_gain: Math.round(cg.netLongTerm * 100) / 100,
+    qualified_dividends: Math.round(qualifiedDividends * 100) / 100,
+    preferential_income: Math.round(preferentialIncome * 100) / 100,
+    capital_loss_carryforward: Math.round(cg.carryforward * 100) / 100,
   };
 }
