@@ -26,6 +26,8 @@ import { mapForm8863 } from "./forms/f8863.js";
 import { mapForm8812 } from "./forms/f8812.js";
 import { mapForm8843 } from "./forms/f8843.js";
 import { mapForm8833 } from "./forms/f8833.js";
+import { mapForm843 } from "./forms/f843.js";
+import { mapForm8316 } from "./forms/f8316.js";
 import { mapIL1040 } from "./forms/il-1040.js";
 import { mapCA540 } from "./forms/ca-540.js";
 import { mapNYIT201 } from "./forms/ny-it201.js";
@@ -52,6 +54,8 @@ const MAPPERS: Record<string, FormMapper> = {
   f8812: mapForm8812,
   f8843: mapForm8843,
   f8833: mapForm8833,
+  f843: mapForm843,
+  f8316: mapForm8316,
   "il-1040": mapIL1040,
   "ca-540": mapCA540,
   "ny-it201": mapNYIT201,

@@ -209,6 +209,22 @@ export const FORM_REGISTRY: Record<string, FormDefinition> = {
     bundledPath: "forms/fw7.pdf",
     requiresMailing: true,
   },
+  f843: {
+    id: "f843",
+    name: "Form 843 (Claim for Refund and Request for Abatement)",
+    filename: "f843.pdf",
+    url: `${IRS_BASE}f843.pdf`,
+    bundledPath: "forms/f843.pdf",
+    requiresMailing: true,
+  },
+  f8316: {
+    id: "f8316",
+    name: "Form 8316 (FICA Refund Statement)",
+    filename: "f8316.pdf",
+    url: `${IRS_BASE}f8316.pdf`,
+    bundledPath: "forms/f8316.pdf",
+    requiresMailing: true,
+  },
   "il-1040": {
     id: "il-1040",
     name: "Illinois Form IL-1040",

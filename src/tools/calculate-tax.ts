@@ -4,6 +4,7 @@ import { calculateStateTax } from "../state-tax/index.js";
 import type { StateTaxResult } from "../state-tax/types.js";
 import { calculateNRATax } from "../nra/index.js";
 import type { NRATaxResult } from "../nra/types.js";
+import { detectErroneousFicaWithholding } from "../fica-refund.js";
 
 export interface CalculateTaxResult {
   tax_year: number;
@@ -21,11 +22,21 @@ export interface CalculateTaxResult {
   summary: string;
 }
 
+export type FicaRefundCheck =
+  | { flagged: false }
+  | {
+      flagged: true;
+      amount: number;
+      message: string;
+      employer_count: number;
+    };
+
 export function handleCalculateTax(): {
   federal: CalculateTaxResult;
   states: StateTaxResult[];
   combined_refund_or_owed: number;
   nra: NRATaxResult | null;
+  fica_refund_check: FicaRefundCheck;
 } {
   const data = loadTaxpayerData();
   const result = calculateFederalTax(data);
@@ -76,5 +87,23 @@ export function handleCalculateTax(): {
     (federalRefundOrOwed + states.reduce((s, st) => s + st.state_refund_or_owed, 0)) * 100,
   ) / 100;
 
-  return { federal, states, combined_refund_or_owed: combinedRefundOrOwed, nra: nraResult };
+  const ficaDetection = detectErroneousFicaWithholding(data);
+  const fica_refund_check: FicaRefundCheck = ficaDetection.eligible
+    ? {
+        flagged: true,
+        amount: ficaDetection.total_erroneous_amount,
+        message:
+          ficaDetection.reason +
+          " You can file Form 843 + 8316 to recover this.",
+        employer_count: ficaDetection.employers.length,
+      }
+    : { flagged: false };
+
+  return {
+    federal,
+    states,
+    combined_refund_or_owed: combinedRefundOrOwed,
+    nra: nraResult,
+    fica_refund_check,
+  };
 }

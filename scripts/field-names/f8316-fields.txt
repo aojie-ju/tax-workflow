@@ -1,0 +1,17 @@
+
+PDF: templates/irs-forms/2025/f8316.pdf
+Fields found: 13
+
+  "A" — PDFRadioGroup
+  "1" — PDFRadioGroup
+  "FillText01" — PDFTextField
+  "3" — PDFRadioGroup
+  "FillText03" — PDFTextField
+  "5" — PDFRadioGroup
+  "FillText05" — PDFTextField
+  "FillText06" — PDFTextField
+  "7" — PDFRadioGroup
+  "FillText10" — PDFTextField
+  "FillText7" — PDFTextField
+  "FillText12" — PDFTextField
+  "FillText11" — PDFTextField

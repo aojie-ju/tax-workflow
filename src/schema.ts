@@ -219,6 +219,23 @@ const itinApplicationSchema = z.object({
   }),
 });
 
+// ── FICA Refund (Forms 843 + 8316) ───────────────────────────────────────────
+
+const ficaRefundSchema = z.object({
+  /** Did you make a written request to your employer for the FICA refund? Required to file Form 843. */
+  employer_request_made: z.boolean(),
+  employer_request_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  employer_response: z.enum(["denied", "no_response", "partial_refund"]).optional(),
+  /** W-2 box 4 amount */
+  social_security_withheld: nonneg,
+  /** W-2 box 6 amount */
+  medicare_withheld: nonneg,
+  employer_name: z.string().min(1),
+  employer_ein: einSchema,
+  period_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  period_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
 // ── Top-level Taxpayer Schema ─────────────────────────────────────────────────
 
 export const taxpayerSchema = z.object({
@@ -286,6 +303,7 @@ export const taxpayerSchema = z.object({
   occupation: z.string().optional(),
   phone: z.string().optional(),
   email: z.string().email().optional(),
+  fica_refund: ficaRefundSchema.optional(),
 });
 
 // ── Exported Type ─────────────────────────────────────────────────────────────

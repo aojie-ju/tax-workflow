@@ -1,0 +1,41 @@
+{
+  "tax_year": 2025,
+  "ssn": "987-65-4321",
+  "first_name": "Aojie",
+  "last_name": "Ju",
+  "date_of_birth": "1996-06-15",
+  "filing_status": "single",
+  "visa_type": "F-1",
+  "residency_type": "non_resident_alien",
+  "country_of_tax_residence": "China",
+  "address": { "street": "405 N Mathews", "city": "Urbana", "state": "IL", "zip": "61801" },
+  "exempt_individual": { "type": "student", "institution": "UIUC", "visa_type": "F-1", "years_in_us": 2 },
+  "us_presence_days": { "current_year": 365, "prior_year_1": 365, "prior_year_2": 200 },
+  "income": {
+    "w2": [{
+      "employer": "Acme Corp",
+      "employer_ein": "12-3456789",
+      "wages": 30000,
+      "federal_withheld": 2400,
+      "state_withheld": 0,
+      "social_security_withheld": 1860,
+      "medicare_withheld": 435
+    }],
+    "1099_nec": [], "1099_int": [], "1099_div": [], "1099_b": [], "1099_r": [],
+    "ssa_1099": [], "schedule_e_rental": []
+  },
+  "deductions": {},
+  "credits": { "children": [], "education": [], "retirement_savers": false, "energy_credits": [] },
+  "fica_refund": {
+    "employer_request_made": true,
+    "employer_request_date": "2026-02-15",
+    "employer_response": "denied",
+    "social_security_withheld": 1860,
+    "medicare_withheld": 435,
+    "employer_name": "Acme Corp",
+    "employer_ein": "12-3456789",
+    "period_from": "2025-01-01",
+    "period_to": "2025-12-31"
+  },
+  "states_filed": ["IL"]
+}

@@ -156,6 +156,13 @@ export function selectRequiredForms(
     include("fw7");
   }
 
+  // ── 15c. Form 843 + 8316: FICA refund for F-1/J-1 exempt individuals ──────
+
+  if (data.fica_refund) {
+    include("f843");
+    include("f8316");
+  }
+
   // ── 16. Form 1040-V: payment voucher (tax owed) ───────────────────────────
 
   if (federalResult.refund_or_owed < 0) {
