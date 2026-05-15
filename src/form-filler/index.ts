@@ -43,7 +43,26 @@ export async function fillFormsLocally(
     // W-7 is multi-instance: one PDF per ITIN-needing applicant.
     if (formDef.id === "fw7") {
       const apps = data.itin_applications ?? [];
-      if (apps.length === 0) continue;
+      if (apps.length === 0) {
+        // form-selector auto-includes fw7 when a dependent has requires_itin:true
+        // but the user hasn't filled out a matching itin_applications entry.
+        // Surface this as a warning rather than silently producing nothing.
+        const orphanDeps = (data.dependents ?? []).filter(
+          (d) => d.requires_itin === true,
+        );
+        if (orphanDeps.length > 0) {
+          const names = orphanDeps.map((d) => `'${d.first_name}'`).join(", ");
+          const firstName = orphanDeps[0].first_name;
+          result.warnings.push(
+            `Form W-7 was selected because dependent(s) ${names} have requires_itin: true, ` +
+              `but no matching entry was found in itin_applications[]. Add an entry like:\n` +
+              `  { applicant_type: "dependent", dependent_name: "${firstName}",\n` +
+              `    reason_codes: ["c"], country_of_citizenship: "...", foreign_address: {...} }\n` +
+              `Or remove requires_itin from the dependent if no ITIN is needed.`,
+          );
+        }
+        continue;
+      }
       const fw7Def = FORM_REGISTRY["fw7"];
       try {
         const pdfBuffer = await getPdfBuffer(fw7Def);
