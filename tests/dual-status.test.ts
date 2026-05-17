@@ -20,8 +20,9 @@ import election6013g from "./fixtures/nra-spouse-6013g-election.json" with { typ
 import savingClause from "./fixtures/dual-status-treaty-saving-clause.json" with { type: "json" };
 
 /**
- * Extract all message strings from an NRATaxResult so tests can match on
- * either `notes` (current field) or a future `warnings` field without churn.
+ * Bridges two field names. The plan's draft tests asserted on a `warnings`
+ * field; the actual NRATaxResult uses `notes`. This helper reads from both
+ * so the test survives either naming convention staying or migrating.
  */
 function collectMessages(result: { notes?: string[]; warnings?: string[] } | null): string[] {
   if (!result) return [];

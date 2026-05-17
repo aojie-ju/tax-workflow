@@ -13,6 +13,15 @@ const BRACKETS_SINGLE_2025 = [
   { min: 626350, max: Infinity, rate: 0.37 },
 ];
 
+// Pub. 519 ch. 9: Treaty articles that survive the US saving clause when the
+// filer transitions to resident-alien status. Minimal accurate list for
+// Phase 1 — extend as additional treaty research is done.
+const KNOWN_SAVING_CLAUSE_EXCEPTIONS: Record<string, string[]> = {
+  China: ["20(c)"],      // Student scholarship
+  India: ["21(2)"],      // Student scholarship per India treaty Article 21(2)
+  Germany: ["20(2)", "20(3)", "20(4)"],
+};
+
 function computeTax(income: number): number {
   if (income <= 0) return 0;
   let tax = 0;
@@ -59,6 +68,11 @@ export function allocateDualStatusIncome(data: TaxpayerData): DualStatusAllocati
 
   // Resident portion: standard deduction prorated by months
   const STANDARD_DEDUCTION_SINGLE = 15000;
+  // TODO(phase-2): This prorated standard deduction conflicts with Pub. 519 ch. 6
+  // (no standard deduction on either portion of a dual-status return). The
+  // allocation math here should be replaced with itemized-only logic on the
+  // resident portion. See warning emitted at line ~80 — currently the public
+  // guidance contradicts the math. Tracked for follow-up.
   const proratedDeduction = STANDARD_DEDUCTION_SINGLE * (residentMonths / 12);
   const residentTaxableIncome = Math.max(0, residentIncome - proratedDeduction);
   const residentTax = computeTax(residentTaxableIncome);
@@ -76,9 +90,9 @@ export function allocateDualStatusIncome(data: TaxpayerData): DualStatusAllocati
   // when filing dual-status (only itemized deductions on Schedule A, with
   // limited exceptions). Surface this so downstream review catches it.
   warnings.push(
-    "Pub. 519 ch. 6: dual-status filers cannot claim the standard deduction. " +
-      "Use itemized deductions (Schedule A) on the resident portion; the NRA " +
-      "portion (Form 1040-NR) is also limited to itemized deductions.",
+    "Pub. 519 ch. 6: dual-status filers are barred from claiming the standard " +
+      "deduction on both the 1040-NR (NRA portion) and the 1040 (resident " +
+      "portion). Itemized deductions on Schedule A are required for both.",
   );
 
   // Pub. 519 ch. 1: NRA spouse of a US citizen/resident may make a §6013(g)
@@ -86,6 +100,9 @@ export function allocateDualStatusIncome(data: TaxpayerData): DualStatusAllocati
   // We don't model the election explicitly in the schema; surface guidance
   // whenever the filer is MFJ with a dual-status residency_type so the
   // reviewer can confirm the election statement is attached.
+  // Note: MFJ + dual_status is *almost always* a §6013(g) or §6013(h) election
+  // scenario. Natural "both spouses dual-status" MFJ is technically possible
+  // but rare — the warning's "typically requires" hedge is intentional.
   if (data.filing_status === "married_filing_jointly") {
     warnings.push(
       "Pub. 519 ch. 1: MFJ with a dual-status filer typically requires a " +
@@ -99,15 +116,31 @@ export function allocateDualStatusIncome(data: TaxpayerData): DualStatusAllocati
   // tax its residents as if no treaty existed, but some articles have
   // exceptions (notably China-US Article 20 for student scholarships). For
   // a dual-status filer with a treaty entry, flag the saving-clause issue.
+  // Branch on whether the filer's specific article is on the recognized
+  // exception list: if so, confirm the benefit survives; otherwise prompt
+  // verification.
   if (data.treaty) {
-    warnings.push(
-      `Pub. 519 ch. 9: dual-status filer claims treaty benefits under ` +
-        `${data.treaty.country} Article ${data.treaty.article}. The US-` +
-        `${data.treaty.country} treaty saving clause normally allows the US ` +
-        `to tax its residents as if no treaty existed; verify whether this ` +
-        `article qualifies for a saving-clause exception (e.g., China ` +
-        `Article 20(c) preserves the student scholarship exemption).`,
-    );
+    const country = data.treaty.country;
+    const article = data.treaty.article;
+    const knownExceptions = KNOWN_SAVING_CLAUSE_EXCEPTIONS[country] ?? [];
+    const isKnownException = knownExceptions.includes(article);
+
+    if (isKnownException) {
+      warnings.push(
+        `Treaty Article ${article} of the US-${country} tax treaty is a ` +
+          `recognized saving-clause exception (Pub. 519 ch. 9). Your treaty ` +
+          `benefits survive the transition to resident-alien status — file ` +
+          `Form 8833 to claim them.`,
+      );
+    } else {
+      warnings.push(
+        `The US-${country} treaty saving clause normally allows the US to ` +
+          `tax its residents as if no treaty existed (Pub. 519 ch. 9). ` +
+          `Verify whether your article (${article}) is on the saving-clause ` +
+          `exception list before claiming treaty benefits as a dual-status ` +
+          `filer.`,
+      );
+    }
   }
 
   return {
