@@ -1,6 +1,24 @@
 # tax-workflow-mcp
 
-A Claude Code MCP server + skill for end-to-end US personal income tax filing. Calculates your taxes, fills official IRS PDF forms, generates step-by-step filing instructions — all locally, with no external API required. Your sensitive data (SSN, bank info) never enters Claude's context.
+> Free, local, privacy-first US tax filing for F-1 / J-1 international students and the H-1B / resident-alien transition. Runs as a Claude Code / Codex MCP server + skill. **No data ever leaves your laptop.**
+
+## Why this exists
+
+International students filing US taxes pay $50–$100+ per year to Sprintax — the only mainstream software that supports Form 1040-NR. TurboTax redirects you to Sprintax. H&R Block Online won't take 1040-NR. Cash App Taxes excludes nonresident filers entirely. IRS Direct File doesn't exist for the 2026 filing season.
+
+This project handles:
+
+- **1040-NR** for nonresident aliens (F-1, J-1, M-1, Q-1, plus dependents and spouses)
+- **Form 8843** for exempt individuals (auto-generated for F/J/M/Q visas)
+- **Form 8833** for treaty disclosures (10 pre-populated treaties: China, India, Korea, Japan, Canada, UK, Germany, France, Mexico, Brazil)
+- **Dual-status returns** for the F-1 → H-1B / resident-alien transition year, with explicit Pub. 519 warnings
+- **Form W-7** ITIN application for non-US-citizen dependents and spouses
+- **Form 843 + 8316** to recover FICA wrongly withheld from F-1/J-1 students (Sprintax charges $16-20 for these forms; this is free)
+- **Substantial Presence Test** calculator
+- **Standard 1040** for resident filers (single, MFJ, HoH, MFS, QSS — full coverage)
+- **State returns** for CA, NY, IL (more states added each quarter)
+
+Your SSN, date of birth, bank account, and EIN never enter Claude's context. The MCP server reads them locally and fills official IRS PDFs with `pdf-lib`.
 
 ## How It Works
 
@@ -221,6 +239,20 @@ TAX_API_BASE_URL=https://api.example.com
 ```
 
 The `generate_forms` tool automatically detects whether an API is configured and falls back to local PDF filling if not.
+
+## Phase 1 (Jan 2027 release)
+
+See [docs/superpowers/specs/2026-05-14-tax-mcp-direction.md](../docs/superpowers/specs/2026-05-14-tax-mcp-direction.md) for the strategic context behind the F-1/J-1 positioning.
+
+Phase 1 features (shipping by Jan 27, 2027):
+
+- ✅ TY 2026 brackets, standard deductions, LTCG rates (scheduled for Nov 2026 once IRS Rev. Proc. is released)
+- ✅ W-7 ITIN application generator (Sprintax charges $16; this is free)
+- ✅ Form 843 + 8316 FICA refund workflow with auto-detection (Sprintax charges $16-20; this is free)
+- ✅ Pub. 519 dual-status test coverage (arrival, departure, §6013(g), China Article 20(c) saving-clause exception)
+- ✅ Conversational `tax-workflow` skill for Claude Code / Codex (lives at `.claude/skills/tax-workflow/`)
+- ✅ PII boundary guard at MCP responses (`assertSafeForClaude`)
+- ✅ Schedule D netting + Qualified Dividends and Capital Gain Tax Worksheet
 
 ## Development
 
